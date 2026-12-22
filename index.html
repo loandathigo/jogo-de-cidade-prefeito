@@ -62,9 +62,11 @@ button{font-family:inherit;cursor:pointer;border:none;min-height:36px}
 #stage.on{display:block}
 #objective{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:15;background:rgba(255,255,255,.95);border:2px solid #ffb703;color:#4a2f00;font-weight:800;font-size:12.5px;padding:7px 13px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100% - 118px);text-align:center;pointer-events:auto}
 #zoomBtns{position:absolute;right:8px;top:54px;z-index:15;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:auto}
-#zoomBtns button{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.94);font-size:21px;font-weight:900;color:#155a8a;box-shadow:0 3px 10px rgba(0,0,0,.28)}
-#zoomBtns button:active{background:#ffe9a3}
-#zoomLabel{background:rgba(15,61,92,.85);color:#fff;font-size:10.5px;font-weight:900;border-radius:99px;padding:3px 8px;min-width:46px;text-align:center}
+#zoomBtns button,#rotateBtns button{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.94);font-size:21px;font-weight:900;color:#155a8a;box-shadow:0 3px 10px rgba(0,0,0,.28);touch-action:none}
+#zoomBtns button:active,#rotateBtns button:active{background:#ffe9a3}
+#zoomLabel,#compassLabel{background:rgba(15,61,92,.85);color:#fff;font-size:10.5px;font-weight:900;border-radius:99px;padding:3px 8px;min-width:46px;text-align:center}
+#rotateBtns{position:absolute;left:8px;bottom:10px;z-index:15;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:auto}
+#rotateBtns .row{display:flex;gap:6px}
 #versionGame{position:absolute;right:10px;bottom:8px;z-index:12;color:rgba(255,255,255,.95);font-size:11px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.55);pointer-events:none}
 #toast{position:absolute;left:50%;bottom:16px;transform:translate(-50%,20px);z-index:40;background:#14532d;color:#fff;font-weight:800;font-size:14px;padding:11px 18px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s;max-width:92%;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -111,15 +113,15 @@ button{font-family:inherit;cursor:pointer;border:none;min-height:36px}
 .setLabel{font-weight:900;font-size:14px}
 .helpList{margin:0 0 6px;padding-left:19px;color:#37543f;font-weight:600;font-size:13.5px;line-height:1.7}
 @media(min-width:760px){#items{max-height:132px}#cityName{font-size:19px}.cat{font-size:14px}}
-@media(max-width:460px){#cityName{font-size:14px}.cat{font-size:9.5px;padding:9px 0;letter-spacing:-.02em}#happyTxt{font-size:10.5px}#needs{gap:8px;font-size:10.5px}#objective{max-width:calc(100% - 74px);font-size:11.5px}#version{bottom:auto;top:calc(10px + env(safe-area-inset-top));right:12px;background:rgba(15,61,92,.55);padding:3px 9px;border-radius:99px}}
+@media(max-width:460px){#cityName{font-size:12.5px}.pill{padding:2px 5px;font-size:10.5px}.cat{font-size:9.5px;padding:9px 0;letter-spacing:-.02em}#happyTxt{font-size:10.5px}#needs{gap:8px;font-size:10.5px}#objective{max-width:calc(100% - 74px);font-size:11.5px}#version{bottom:auto;top:calc(10px + env(safe-area-inset-top));right:12px;background:rgba(15,61,92,.55);padding:3px 9px;border-radius:99px}}
 </style>
 </head>
 <body>
-<canvas id="gl" role="application" aria-label="Cidade 3D: toque pra construir, arraste pra olhar, aperte com dois dedos pra dar zoom"></canvas>
+<canvas id="gl" role="application" aria-label="Cidade 3D: toque pra construir, arraste pra olhar, aperte com dois dedos pra dar zoom e gire os dois dedos pra girar a câmera 360 graus"></canvas>
 <div id="errBox"></div>
 <div id="app">
   <div id="hud">
-    <div id="cityInfo"><div id="cityLine"><span id="cityName">Cidade</span><span class="pill" id="lvlPill">⭐ Nv 1</span><span class="pill" id="popPill">👥 0</span></div></div>
+    <div id="cityInfo"><div id="cityLine"><span id="cityName">Cidade</span><span class="pill" id="lvlPill">⭐ Nv 1</span><span class="pill" id="popPill">👥 0</span><span class="pill" id="moneyPill">💰 0</span></div></div>
     <div id="happyRow"><span id="happyFace">😐</span><div id="happyBar"><div id="happyFill"></div></div><span id="happyTxt">Felicidade 70%</span></div>
     <div id="actions">
       <button class="iconBtn" id="helpBtn" aria-label="Como jogar">❓</button>
@@ -137,9 +139,15 @@ button{font-family:inherit;cursor:pointer;border:none;min-height:36px}
       <div id="zoomLabel">100%</div>
       <button id="zoomOut" aria-label="Tirar o zoom, ver do alto">－</button>
       <button id="zoomFit" aria-label="Ver a cidade inteira do alto" style="font-size:19px">🏙️</button>
-      <button id="rotateBtn" aria-label="Girar a câmera" style="font-size:21px">⟳</button>
     </div>
-    <div id="versionGame">Versão V3.beta</div>
+    <div id="rotateBtns">
+      <div id="compassLabel" aria-hidden="true">🧭 40°</div>
+      <div class="row">
+        <button id="rotateLeftBtn" aria-label="Girar a câmera pra esquerda, segure pra girar 360 graus">⟲</button>
+        <button id="rotateBtn" aria-label="Girar a câmera pra direita, segure pra girar 360 graus">⟳</button>
+      </div>
+    </div>
+    <div id="versionGame">Versão V4.beta</div>
     <div id="selPanel">
       <button id="selClose" aria-label="Fechar">✕</button>
       <h3 id="selTitle"></h3><p id="selDesc"></p>
@@ -156,17 +164,17 @@ button{font-family:inherit;cursor:pointer;border:none;min-height:36px}
 
 <div id="menu">
   <div id="menuBox">
-    <div id="menuTitle"><span class="pre">VOCÊ É O PREFEITO</span><h1>Jogo de Cidade</h1><p>Cidade 3D gigante, tudo de graça! Só leva tempo pra construir 🏗️</p></div>
+    <div id="menuTitle"><span class="pre">VOCÊ É O PREFEITO</span><h1>Jogo de Cidade</h1><p>Cidade 3D gigante! Construir é de graça, as casas dão dinheiro pra comprar mais área 🏗️💰</p></div>
     <button class="menuBtn main" id="playBtn">▶️ Jogar</button>
     <button class="menuBtn" id="saveMenuBtn">💾 Salvar<small id="saveInfo">Nenhuma cidade salva ainda</small></button>
     <button class="menuBtn" id="cfgBtn">⚙️ Configuração</button>
   </div>
-  <div id="version">Versão V3.beta</div>
+  <div id="version">Versão V4.beta</div>
 </div>
 
 <div class="modal" id="nameModal"><div class="card">
   <h2>🏙️ Nome da sua cidade</h2>
-  <p>Você é o prefeito! O mapa começa do zero, plano e bem grande, só com arvorezinhas — a gente vai construir nossa cidade! Tudo é de graça — rua na hora, casa em 10 segundos, prédio em 50 segundos. Só precisa de tempo!</p>
+  <p>Você é o prefeito! A cidade começa num quadrado plano, do zero, só com arvorezinhas. Construir é de graça — rua na hora, casa em 10 segundos, prédio em 50 segundos. As casas dão dinheiro, e com ele você compra mais área pra cidade crescer!</p>
   <input type="text" id="cityInput" maxlength="24" placeholder="Ex.: Cidade do Thiago" autocomplete="off">
   <p id="overwriteWarn" style="display:none;color:#a52a1a;margin-top:10px">⚠️ Começar uma cidade nova apaga a cidade salva.</p>
   <button class="bigBtn" id="startBtn">Começar a construir! 🏗️</button>
@@ -194,12 +202,15 @@ button{font-family:inherit;cursor:pointer;border:none;min-height:36px}
 <div class="modal" id="helpModal"><div class="card">
   <h2>👑 Como ser prefeito</h2>
   <ul class="helpList">
-    <li>Tudo é <b>de graça</b>! Só leva <b>tempo</b> pra construir: rua 0s, casa 10s, prédio 50s, coisas maiores demoram mais.</li>
+    <li>Construir é <b>de graça</b>! Só leva <b>tempo</b>: rua 0s, casa 10s, prédio 50s, coisas maiores demoram mais.</li>
+    <li>Você começa num <b>quadrado</b>. As <b>casas dão dinheiro 💰</b> a cada 5 segundos — toque numa <b>área trancada 🔒</b> do lado pra comprar a expansão e aumentar a cidade!</li>
     <li>Escolha embaixo e toque no campo pra montar. <b>Arraste</b> pra fazer ruas do seu jeito. O mapa é <b>bem grande</b>!</li>
     <li><b>Zoom:</b> aperte a tela com 2 dedos pra aproximar e ver a casinha construindo de pertinho, ou afaste pra ver a cidade inteira do alto. Também tem os botões ＋ － e 🏙️.</li>
-    <li><b>Girar:</b> aperte o botão ⟳ pra ver a cidade de outro lado. Com a mão ✋ você arrasta o mapa.</li>
+    <li><b>Girar 360°:</b> gire <b>dois dedos</b> na tela, ou <b>segure</b> os botões ⟲ ⟳, pra ver a cidade de todos os lados. Toque neles pra girar um pouquinho. Com a mão ✋ você arrasta o mapa.</li>
+    <li>Os <b>cidadãos andam pelas calçadas</b> e os <b>carros passam nas ruas</b> sozinhos. 🚶🚗</li>
     <li>Casa → casa grande → apartamento → prédio alto: toque na casa e aperte <b>Melhorar</b>.</li>
-    <li>A cidade precisa de <b>luz ⚡, água 💧, esgoto 🚽 e praça 🌳</b>, senão os cidadãos reclamam!</li>
+    <li>A cidade só tem duas estações: <b>estação de luz ⚡</b> (as casas precisam de luz!) e <b>estação de água 💧</b>, mais a praça 🌳 — senão os cidadãos reclamam!</li>
+    <li>As ruas já vêm com <b>postes acesos 💡</b> iluminando a calçada.</li>
   </ul>
   <button class="bigBtn" data-close="helpModal">Entendi, bora construir!</button>
 </div></div>
@@ -214,15 +225,16 @@ button{font-family:inherit;cursor:pointer;border:none;min-height:36px}
 "use strict";
 window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Ops, deu um erro: "+(e.message||"desconhecido")}});
 const $=id=>document.getElementById(id);
-const GW=24,GH=24,TILE=10,SAVE_KEY="jogo-de-cidade-prefeito-save",CFG_KEY="jogo-de-cidade-prefeito-cfg";
+const GW=36,GH=36,TILE=10,CHUNK=6,SAVE_KEY="jogo-de-cidade-prefeito-save",CFG_KEY="jogo-de-cidade-prefeito-cfg";
 /* Tudo grátis: só TEMPO de construção (segundos) */
 const ITEMS={
  road:{cat:"ruas",name:"Rua",emo:"🛣️",time:0,xp:2,desc:"Arraste no mapa pra desenhar as ruas. Pronta na hora!"},
  avenue:{cat:"ruas",name:"Avenida",emo:"🌆",time:0,xp:3,desc:"Avenida larga com canteiro e árvores. Pronta na hora!"},
- house1:{cat:"casas",name:"Casa",emo:"🏠",time:10,pop:6,xp:10,desc:"Casa bonita pra 6 cidadãos. Dá pra melhorar depois!"},
- house2:{cat:"casas",name:"Casa grande",emo:"🏡",time:30,pop:12,xp:20,desc:"Casa grande com garagem pra 12 cidadãos."},
- apt:{cat:"casas",name:"Apartamento",emo:"🏢",time:50,pop:32,xp:40,desc:"Prédio de apartamentos pra 32 cidadãos!"},
- tower:{cat:"casas",name:"Prédio alto",emo:"🌇",time:90,pop:60,xp:65,desc:"Prédio altão de vidro pra 60 cidadãos!"},
+ house1:{cat:"casas",name:"Casa",emo:"🏠",time:10,pop:6,rent:10,xp:10,desc:"Casa bonita pra 6 cidadãos. Dá dinheiro a cada 5 segundos!"},
+ house2:{cat:"casas",name:"Casa grande",emo:"🏡",time:30,pop:12,rent:20,xp:20,desc:"Casa grande com garagem pra 12 cidadãos. Dá mais dinheiro!"},
+ apt:{cat:"casas",name:"Apartamento",emo:"🏢",time:50,pop:32,rent:45,xp:40,desc:"Prédio de apartamentos pra 32 cidadãos. Dá bastante dinheiro!"},
+ tower:{cat:"casas",name:"Prédio alto",emo:"🌇",time:90,pop:60,rent:90,xp:65,desc:"Prédio altão de vidro pra 60 cidadãos. Dá muito dinheiro!"},
+ prefeitura:{cat:"predios",name:"Prefeitura",emo:"🏛️",time:75,xp:60,jobs:25,w2:2,h2:2,desc:"A prefeitura da cidade, onde o prefeito trabalha! Não existe cidade sem prefeitura."},
  shop:{cat:"predios",name:"Lojinha",emo:"🏪",time:40,xp:22,jobs:8,desc:"Lojinha do bairro: emprego e cidadãos felizes."},
  market:{cat:"predios",name:"Mercado",emo:"🛒",time:55,xp:32,jobs:16,desc:"Mercado grande pra cidade toda comprar."},
  school:{cat:"predios",name:"Escola",emo:"🏫",time:60,xp:36,jobs:12,desc:"Escola pras crianças da cidade."},
@@ -230,15 +242,14 @@ const ITEMS={
  office:{cat:"predios",name:"Escritório",emo:"🏙️",time:80,xp:55,jobs:40,desc:"Prédio de escritórios: muitos empregos!"},
  hotel:{cat:"predios",name:"Hotel",emo:"🏨",time:70,xp:50,jobs:18,desc:"Hotel chique pra receber visita."},
  farm:{cat:"predios",name:"Fazenda",emo:"🚜",time:45,xp:34,jobs:12,desc:"Fazenda com celeiro vermelho, silo e plantação. Igualzinha à do CityVille!"},
- solar:{cat:"servicos",name:"Energia",emo:"⚡",time:45,xp:25,cap:80,service:"power",radius:9,desc:"Usina solar: luz pra cidade por perto."},
- water:{cat:"servicos",name:"Caixa d'água",emo:"💧",time:45,xp:25,cap:80,service:"water",radius:9,desc:"Água limpinha pras casas por perto."},
- sewage:{cat:"servicos",name:"Esgoto",emo:"🚽",time:45,xp:25,cap:80,service:"sewage",radius:9,desc:"Esgoto tratado: ninguém gosta de cidade fedida!"},
+ solar:{cat:"servicos",name:"Estação de luz",emo:"⚡",time:45,xp:25,cap:80,service:"power",radius:9,desc:"Estação de luz com placas solares. As casas precisam de luz!"},
+ water:{cat:"servicos",name:"Estação de água",emo:"💧",time:45,xp:25,cap:80,service:"water",radius:9,desc:"Estação de água: água limpinha pras casas por perto."},
  plaza:{cat:"servicos",name:"Praça",emo:"🌳",time:30,xp:28,w2:2,h2:2,radius:8,desc:"Praça grande com fonte pros cidadãos ficarem felizes."},
  police:{cat:"servicos",name:"Delegacia",emo:"🚓",time:60,xp:34,desc:"Polícia cuidando da cidade: todo mundo tranquilo."},
  fire:{cat:"servicos",name:"Bombeiros",emo:"🚒",time:60,xp:34,desc:"Corpo de bombeiros pronto pra qualquer emergência."},
  tree:{cat:"decor",name:"Árvore",emo:"🌲",time:3,xp:3,desc:"Árvore grande e verdinha. Arraste pra plantar várias!"},
  flowers:{cat:"decor",name:"Flores",emo:"🌸",time:2,xp:2,desc:"Canteiro de flores coloridas."},
- lamp:{cat:"decor",name:"Poste",emo:"💡",time:5,xp:4,desc:"Poste de luz pra rua ficar iluminada."},
+ lamp:{cat:"decor",name:"Poste",emo:"💡",time:5,xp:4,desc:"Poste de luz aceso pra iluminar qualquer lugar. As ruas já têm postes sozinhas!"},
  bench:{cat:"decor",name:"Banco",emo:"🪑",time:3,xp:3,desc:"Banco pra descansar e conversar."},
  fountain:{cat:"decor",name:"Fonte",emo:"⛲",time:20,xp:14,desc:"Fonte chique com água jorrando."},
  playground:{cat:"decor",name:"Parquinho",emo:"🛝",time:25,xp:16,desc:"Parquinho pras crianças brincarem."},
@@ -253,26 +264,26 @@ const UPGRADES={
  house2:{to:"apt",time:50,label:"Virar apartamento 🏢"},
  apt:{to:"tower",time:90,label:"Virar prédio alto 🌇"},
  shop:{to:"market",time:55,label:"Virar mercado 🛒"},
- solar:{to:"solar",time:60,label:"Dobrar a energia ⚡"},
- water:{to:"water",time:60,label:"Dobrar a água 💧"},
- sewage:{to:"sewage",time:60,label:"Dobrar o esgoto 🚽"},
+ solar:{to:"solar",time:60,label:"Estação de luz maior ⚡"},
+ water:{to:"water",time:60,label:"Estação de água maior 💧"},
  plaza:{to:"plaza",time:45,label:"Praça mais linda 🌳"}
 };
 const MISSIONS=[
  {txt:"🛣️ Faça uma rua (arraste no mapa)",tool:"road",test:st=>st.roads>=4},
  {txt:"🏠 Construa uma casa perto da rua (10s)",tool:"house1",test:st=>st.houses>=1},
- {txt:"⚡ Construa a energia — luz pra cidade!",tool:"solar",test:st=>st.powerCap>0},
- {txt:"💧 Construa a caixa d'água",tool:"water",test:st=>st.waterCap>0},
- {txt:"🚽 Construa a rede de esgoto",tool:"sewage",test:st=>st.sewageCap>0},
+ {txt:"⚡ Construa a estação de luz — as casas precisam de luz!",tool:"solar",test:st=>st.powerCap>0},
+ {txt:"💧 Construa a estação de água",tool:"water",test:st=>st.waterCap>0},
  {txt:"🌳 Construa uma praça pros cidadãos",tool:"plaza",test:st=>st.plazas>=1},
  {txt:"👥 Chegue a 30 cidadãos na cidade",tool:"apt",test:st=>st.pop>=30},
  {txt:"🏪 Construa uma lojinha ou mercado",tool:"shop",test:st=>st.commerce>=1},
  {txt:"😄 Deixe a felicidade acima de 80%",tool:"tree",test:st=>st.pop>0&&st.happy>=80},
+ {txt:"🏛️ Construa a prefeitura — cidade sem prefeitura não existe!",tool:"prefeitura",test:st=>st.prefeitura>=1},
+ {txt:"🗺️ Compre uma expansão de área com o dinheiro das casas",tool:"hand",test:st=>st.expansions>=1},
  {txt:"🌇 Chegue a 100 cidadãos. Cidade grande!",tool:"tower",test:st=>st.pop>=100}
 ];
 let cfg={quality:"medio",sound:1,vib:1};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(CFG_KEY)||"{}"))}catch(e){}
-let S=null,tool="road",cat="ruas",selectedId=null,moveId=null,stats=null;
+let S=null,tool="road",cat="ruas",selectedId=null,moveId=null,stats=null,expandChunk=null;
 let hover=null,playing=false,speed=1,vNow=Date.now(),demoMode=true;
 let citizens=[],cars=[],bubbles=[],uid=1,saveTimer=null,bubbleTimer=0,uiTimer=0;
 function seedRand(n){let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
@@ -283,10 +294,151 @@ function isHouse(t){return["house1","house2","apt","tower"].includes(t)}
 function isRoad(t){return t==="road"||t==="avenue"}
 function done(b){return !b.build||vNow>=b.build.end}
 function progress(b){if(!b.build)return 1;return Math.min(1,Math.max(0,(vNow-b.build.start)/(b.build.end-b.build.start)))}
-/* SOM */
-let AC=null;
-function beep(f,d,type,vol){if(!cfg.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();let o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(vol||.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.15));o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15))}catch(e){}}
-const sfx={tap:()=>beep(520,.07,"triangle",.06),place:()=>{beep(300,.12,"triangle",.14);setTimeout(()=>beep(450,.12,"triangle",.12),70)},done:()=>{[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.18,"triangle",.13),i*95))},err:()=>beep(160,.22,"sawtooth",.07),level:()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22,"triangle",.14),i*110))}};
+/* SOM: tudo sintetizado no aparelho (sem arquivo, leve e sempre funciona) */
+let AC=null,masterGain=null,noiseBuf=null,ambientNodes=null,lastSfxAt={};
+function audio(){
+ if(!cfg.sound)return null;
+ try{
+  if(!AC){
+   AC=new(window.AudioContext||window.webkitAudioContext)();
+   let comp=AC.createDynamicsCompressor();
+   comp.threshold.value=-18;comp.knee.value=24;comp.ratio.value=8;
+   comp.attack.value=.004;comp.release.value=.18;comp.connect(AC.destination);
+   masterGain=AC.createGain();masterGain.gain.value=.92;masterGain.connect(comp);
+   noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);
+   let d=noiseBuf.getChannelData(0),last=0;
+   for(let i=0;i<d.length;i++){let w=Math.random()*2-1;last=(last+.035*w)/1.035;d[i]=(w*.55+last*2.2)*.7}
+  }
+  if(AC.state==="suspended")AC.resume();
+  return AC;
+ }catch(e){return null}
+}
+function sfxGate(key,ms){
+ let now=performance.now();
+ if(ms&&lastSfxAt[key]&&now-lastSfxAt[key]<ms)return false;
+ lastSfxAt[key]=now;return true;
+}
+function tone(freq,dur,type,vol,delay,slideTo){
+ let ac=audio();if(!ac)return;
+ let t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();
+ o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+ if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),t+dur);
+ g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(vol||.1,t+.008);
+ g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+ o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+dur+.03);
+}
+function noiseHit(dur,vol,filterType,freq,delay,sweepTo,q){
+ let ac=audio();if(!ac)return;
+ let t=ac.currentTime+(delay||0),src=ac.createBufferSource();
+ src.buffer=noiseBuf;src.loop=true;src.playbackRate.value=.85+Math.random()*.35;
+ let f=ac.createBiquadFilter();f.type=filterType||"lowpass";f.Q.value=q||.7;
+ f.frequency.setValueAtTime(freq||800,t);
+ if(sweepTo)f.frequency.exponentialRampToValueAtTime(Math.max(40,sweepTo),t+dur);
+ let g=ac.createGain();
+ g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(vol||.1,t+Math.min(.03,dur*.3));
+ g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+ src.connect(f);f.connect(g);g.connect(masterGain);
+ src.start(t,Math.random()*1.4);src.stop(t+dur+.03);
+}
+function hammer(delay,vol){
+ noiseHit(.055,vol||.11,"bandpass",1900+Math.random()*700,delay,null,2.2);
+ tone(215+Math.random()*35,.06,"square",.028,delay,135);
+}
+function drill(delay,dur,vol){
+ let ac=audio();if(!ac)return;
+ let t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain(),am=ac.createOscillator(),amg=ac.createGain();
+ o.type="sawtooth";o.frequency.setValueAtTime(88,t);
+ o.frequency.linearRampToValueAtTime(128,t+(dur||.34)*.55);
+ o.frequency.linearRampToValueAtTime(96,t+(dur||.34));
+ am.type="square";am.frequency.value=31;amg.gain.value=(vol||.032)*.55;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.032,t+.03);
+ g.gain.setValueAtTime(vol||.032,t+(dur||.34)-.05);
+ g.gain.exponentialRampToValueAtTime(.0008,t+(dur||.34));
+ am.connect(amg);amg.connect(g.gain);o.connect(g);g.connect(masterGain);
+ o.start(t);am.start(t);o.stop(t+(dur||.34)+.03);am.stop(t+(dur||.34)+.03);
+ noiseHit(dur||.34,.018,"bandpass",2600,delay,null,1.4);
+}
+const sfx={
+ tap(){if(!sfxGate("tap",45))return;tone(660,.065,"triangle",.055);noiseHit(.028,.014,"highpass",2400)},
+ select(){if(!sfxGate("select",60))return;tone(587,.08,"triangle",.06);tone(880,.11,"triangle",.055,.055)},
+ place(){ /* colocar algo pronto na hora: baque macio */
+  if(!sfxGate("place",70))return;
+  tone(190,.16,"sine",.13,0,82);noiseHit(.13,.07,"lowpass",520);
+  tone(523,.12,"triangle",.05,.07);
+ },
+ road(){ /* asfalto sendo passado: rolo + baque grave */
+  if(!sfxGate("road",95))return;
+  noiseHit(.24,.11,"lowpass",360,0,210);
+  tone(96,.22,"sine",.11,0,54);
+  noiseHit(.07,.035,"bandpass",900,.05,null,1.2);
+ },
+ decor(){ /* plantar / decorar: pop + farfalhar de folha */
+  if(!sfxGate("decor",80))return;
+  tone(392,.13,"triangle",.075,0,659);
+  noiseHit(.16,.028,"highpass",3200,.02);
+ },
+ build(big){ /* COMEÇOU A OBRA: marteladas + furadeira, pra saber que tão construindo ali */
+  hammer(0,.13);hammer(.14,.11);hammer(.28,.13);
+  tone(150,.18,"sine",.09,0,76);
+  drill(.44,big?.55:.38,big?.04:.033);
+  if(big){hammer(.78,.1);hammer(.92,.12)}
+ },
+ work(){ /* barulho da obra enquanto constrói */
+  if(!sfxGate("work",320))return;
+  let r=Math.random();
+  if(r<.52){hammer(0,.075);if(Math.random()<.65)hammer(.16,.065);if(Math.random()<.35)hammer(.32,.07)}
+  else if(r<.8)drill(0,.3+Math.random()*.25,.024);
+  else noiseHit(.42,.032,"bandpass",1500,0,760,2.4); /* serra */
+ },
+ done(){ /* construção PRONTA: sininho de comemoração */
+  if(!sfxGate("done",380))return;
+  [523,659,784,1047].forEach((f,i)=>tone(f,.2,"triangle",.105,i*.09));
+  tone(1568,.26,"sine",.045,.36);
+  noiseHit(.18,.02,"highpass",5200,.3);
+ },
+ err(){if(!sfxGate("err",180))return;tone(196,.16,"sine",.075,0,147);tone(147,.2,"sine",.065,.1,110)},
+ level(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.26,"triangle",.11,i*.105));
+  tone(1047,.42,"triangle",.07,.55);tone(1319,.42,"sine",.055,.55)},
+ mission(){[659,784,988,1319].forEach((f,i)=>tone(f,.22,"triangle",.1,i*.09))},
+ demolish(){noiseHit(.6,.2,"lowpass",320,0,90);tone(82,.55,"sine",.16,0,38);
+  [.12,.24,.38].forEach((d,i)=>noiseHit(.08,.06-i*.014,"bandpass",1100-i*260,d,null,1.6))},
+ move(){if(!sfxGate("move",120))return;noiseHit(.28,.05,"bandpass",520,0,1250,1.8);tone(440,.16,"triangle",.045,.05,660)},
+ save(){tone(784,.14,"triangle",.07);tone(988,.2,"triangle",.07,.1)},
+ coin(){if(!sfxGate("coin",900))return;tone(1319,.09,"sine",.035);tone(1760,.14,"sine",.03,.06)},
+ whoosh(){if(!sfxGate("whoosh",260))return;noiseHit(.3,.032,"bandpass",640,0,1500,1.7)},
+ bird(){let base=2350+Math.random()*750;
+  tone(base,.11,"sine",.016,0,base*1.28);tone(base*1.12,.09,"sine",.014,.15,base*.92);
+  if(Math.random()<.6)tone(base*1.22,.1,"sine",.012,.29,base*1.45)},
+ carPass(){if(!sfxGate("car",2500))return;noiseHit(1.15,.02,"bandpass",420,0,980,1.5);
+  tone(74,1.05,"sawtooth",.008,0,96)}
+};
+/* ambiente da cidade: vento/rua bem baixinho + passarinho e carro de vez em quando */
+function startAmbient(){
+ let ac=audio();if(!ac||ambientNodes)return;
+ let src=ac.createBufferSource();src.buffer=noiseBuf;src.loop=true;src.playbackRate.value=.5;
+ let f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=340;
+ let g=ac.createGain();g.gain.value=0;
+ let lfo=ac.createOscillator(),lfoG=ac.createGain();
+ lfo.frequency.value=.07;lfoG.gain.value=.006;
+ lfo.connect(lfoG);lfoG.connect(g.gain);
+ src.connect(f);f.connect(g);g.connect(masterGain);
+ src.start();lfo.start();
+ ambientNodes={src:src,gain:g,lfo:lfo};
+}
+function updateAmbient(){
+ if(!cfg.sound||document.hidden){
+  if(ambientNodes&&AC)ambientNodes.gain.gain.setTargetAtTime(0,AC.currentTime,.25);
+  return;
+ }
+ if(!AC)return; /* só depois do primeiro toque (regra do celular) */
+ startAmbient();if(!ambientNodes)return;
+ let pop=stats?stats.pop:0,roads=stats?stats.roads:0;
+ let target=playing?.016+Math.min(.026,pop*.00035+roads*.0005):.011;
+ ambientNodes.gain.gain.setTargetAtTime(target,AC.currentTime,.8);
+}
+document.addEventListener("pointerdown",()=>{audio();updateAmbient()},{passive:true});
 function buzz(ms){if(cfg.vib&&navigator.vibrate)navigator.vibrate(ms)}
 let toastT=null;
 function toast(msg,ms){let t=$("toast");if(t.textContent===msg&&t.classList.contains("show"))return;t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),ms||2600)}
@@ -295,18 +447,18 @@ function newState(name){
  /* mapa plano começando do zero: sem nada, só arvorezinhas espalhadas */
  let buildings=[],used={},id=1,tries=0;
  while(buildings.length<28&&tries++<600){
-  let x=Math.floor(Math.random()*GW),y=Math.floor(Math.random()*GH),key=x+","+y;
+  let x=CHUNK+Math.floor(Math.random()*24),y=CHUNK+Math.floor(Math.random()*24),key=x+","+y;
   if(used[key])continue;
-  if(x>=9&&x<=14&&y>=9&&y<=14)continue; /* meio livre pra primeira rua e casa */
+  if(x>=15&&x<=20&&y>=15&&y<=20)continue; /* meio livre pra primeira rua e casa */
   used[key]=1;
   buildings.push({id:id++,type:"tree",x:x,y:y,level:1,seed:Math.floor(Math.random()*99999)});
  }
- return{name:name||"Minha Cidade",xp:0,level:1,buildings:buildings,mission:0,created:Date.now(),vNow:Date.now(),v:3};
+ return{name:name||"Minha Cidade",xp:0,level:1,money:100,expansions:[],buildings:buildings,mission:0,created:Date.now(),vNow:Date.now(),lastReal:Date.now(),v:4};
 }
 function saveGame(manual){
- if(!S||demoMode)return;S.vNow=vNow;S.v=3;
+ if(!S||demoMode)return;S.vNow=vNow;S.lastReal=Date.now();S.v=4;
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}
- if(manual){toast("💾 Cidade salva, prefeito!");sfx.done();buzz(40)}
+ if(manual){toast("💾 Cidade salva, prefeito!");sfx.save();buzz(40)}
  refreshSaveInfo();
 }
 function queueSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveGame(false),700)}
@@ -316,9 +468,14 @@ function loadSave(){
    d.buildings=d.buildings.filter(b=>ITEMS[b.type]&&b.type!=="woodfac"&&b.type!=="stonefac");
    delete d.wood;delete d.stone;
    if((d.v||1)<3){/* mapa ficou bem maior: traz a cidade antiga pro meio */
-    d.buildings.forEach(b=>{b.x+=5;b.y+=5});d.v=3;
+    d.buildings.forEach(b=>{b.x+=5;b.y+=5});
+    if(d.mission>2&&d.mission<5)d.mission=2;
    }
-   if(d.mission>2&&d.mission<5)d.mission=2;
+   if((d.v||1)<4)d.buildings.forEach(b=>{b.x+=CHUNK;b.y+=CHUNK}); /* cidade antiga no quadrado do meio */
+   if(d.money==null)d.money=300;
+   if(!Array.isArray(d.expansions))d.expansions=[];
+   if((d.v||1)<4){if(d.mission>4&&d.mission<=8)d.mission-=1;else if(d.mission>=9)d.mission+=1} /* missões mudaram */
+   d.v=4;
    return d;
   }}catch(e){}
  return null;
@@ -328,31 +485,48 @@ function startGame(state,fresh){
  S=state;demoMode=false;vNow=Math.max(S.vNow||0,Date.now());
  uid=1+S.buildings.reduce((m,b)=>Math.max(m,b.id),0);
  citizens.forEach(a=>{if(a.mesh)scene.remove(a.mesh)});cars.forEach(a=>{if(a.mesh)scene.remove(a.mesh)});
- citizens=[];cars=[];bubbles=[];clearBubbles();selectedId=null;moveId=null;speed=1;$("speedBtn").textContent="▶️";
+ citizens=[];cars=[];bubbles=[];clearBubbles();selectedId=null;expandChunk=null;moveId=null;incomeTimer=5;
+ if(S.money==null)S.money=100;if(!Array.isArray(S.expansions))S.expansions=[];speed=1;$("speedBtn").textContent="▶️";
  $("menu").classList.add("hide");
  ["hud","needs","stage","shop"].forEach(id=>$(id).classList.add("on"));
  playing=true;resize();
- rebuildAllBuildings();
+ rebuildAllBuildings();rebuildExpansionVisuals();
  /* câmera perto, prédios GRANDES na tela */
  let cx=GW/2,cy=GH/2;
  if(S.buildings.length){cx=S.buildings.reduce((a,b)=>a+b.x,0)/S.buildings.length+.5;cy=S.buildings.reduce((a,b)=>a+b.y,0)/S.buildings.length+.5}
- cam.tx=(cx-GW/2)*TILE;cam.tz=(cy-GH/2)*TILE;cam.distT=112;cam.azT=.7;
+ cam.tx=(cx-GW/2)*TILE;cam.tz=(cy-GH/2)*TILE;cam.distT=112;cam.azT=.7;cam.tiltT=0;
  setCat("ruas");setTool("road");
- computeStats();updateHUD();finishBuilds();updateGhost();
- if(fresh)toast("👑 Bem-vindo, prefeito de "+S.name+"! Mapa do zero, só arvorezinhas. Arraste no campo pra fazer a primeira rua — é grátis! Pra tirar uma árvore, usa Demolir 🚜",5600);
- else toast("🏙️ Bem-vindo de volta a "+S.name+"!");
+ computeStats();updateHUD();finishBuilds();computeStats();updateHUD();updateGhost();
+ if(!fresh&&S.lastReal&&stats.income>0){
+  let awaySec=Math.min(7200,Math.max(0,(Date.now()-S.lastReal)/1000));
+  let earned=Math.floor(awaySec/5)*stats.income;
+  if(earned>0){S.money+=earned;updateHUD();setTimeout(()=>toast("💰 Suas casas deram 💰 "+earned+" enquanto você estava fora!",4200),700)}
+ }
+ if(fresh)toast("👑 Bem-vindo, prefeito de "+S.name+"! Você começa neste quadrado, só com arvorezinhas. Arraste pra fazer a primeira rua — construir é grátis! As casas dão dinheiro pra comprar mais área 🔒. Gire dois dedos pra ver 360°!",7000);
+ else toast("🏙️ Bem-vindo de volta a "+S.name+"! Gire dois dedos na tela (ou segure ⟲ ⟳) pra ver a cidade 360°!",4200);
  saveGame(false);
 }
-function toMenu(){if(S&&!demoMode)saveGame(false);playing=false;["hud","needs","stage","shop"].forEach(id=>$(id).classList.remove("on"));$("menu").classList.remove("hide");refreshSaveInfo();cam.distT=168;cam.tx=0;cam.tz=0}
+function toMenu(){if(S&&!demoMode)saveGame(false);playing=false;["hud","needs","stage","shop"].forEach(id=>$(id).classList.remove("on"));$("menu").classList.remove("hide");refreshSaveInfo();cam.distT=168;cam.tx=0;cam.tz=0;cam.tiltT=0}
 /* REGRAS */
 function occMap(ignoreId){
  let m={};
  for(let b of S.buildings){if(b.id===ignoreId)continue;let sz=sizeOf(b.type);for(let dx=0;dx<sz.w;dx++)for(let dy=0;dy<sz.h;dy++)m[(b.x+dx)+","+(b.y+dy)]=b}
  return m;
 }
+function chunkKey(cx,cy){return cx+","+cy}
+function chunkOwned(cx,cy){
+ if(cx>=1&&cx<=4&&cy>=1&&cy<=4)return true; /* quadrado inicial 24x24 */
+ return !!(S&&S.expansions&&S.expansions.includes(chunkKey(cx,cy)));
+}
+function tileOwned(x,y){return chunkOwned(Math.floor(x/CHUNK),Math.floor(y/CHUNK))}
+function chunkAdjacent(cx,cy){
+ return [[1,0],[-1,0],[0,1],[0,-1]].some(d=>chunkOwned(cx+d[0],cy+d[1]));
+}
+function expansionPrice(){return 250+((S&&S.expansions)?S.expansions.length:0)*200}
 function canPlace(type,x,y,ignoreId){
  let sz=sizeOf(type),occ=occMap(ignoreId);
  if(x<0||y<0||x+sz.w>GW||y+sz.h>GH)return false;
+ for(let dx=0;dx<sz.w;dx++)for(let dy=0;dy<sz.h;dy++)if(!tileOwned(x+dx,y+dy))return false;
  for(let dx=0;dx<sz.w;dx++)for(let dy=0;dy<sz.h;dy++)if(occ[(x+dx)+","+(y+dy)])return false;
  return true;
 }
@@ -367,7 +541,12 @@ function place(type,x,y){
  if(!canPlace(type,x,y))return false;
  let b={id:uid++,type:type,x:x,y:y,level:1,seed:Math.floor(Math.random()*99999)};
  if(it.time>0)b.build={start:vNow,end:vNow+it.time*1000,from:null};
- S.buildings.push(b);sfx.place();buzz(25);
+ S.buildings.push(b);
+ if(isRoad(type))sfx.road();
+ else if(it.time>0)sfx.build(it.time>=50);
+ else if(it.cat==="decor")sfx.decor();
+ else sfx.place();
+ buzz(25);
  syncBuilding(b);if(isRoad(type))roadsDirty=true;
  if(it.time===0)gainXP(it.xp||0);
  else toast("🏗️ Construindo "+it.name+"... pronto em "+fmtTime(it.time)+" (grátis!)",2000);
@@ -378,14 +557,14 @@ function demolish(b){
  removeBuildingMesh(b.id);if(isRoad(b.type))roadsDirty=true;
  if(selectedId===b.id)closeSel();
  toast("🚜 "+itemOf(b).name+" demolido. Terreno livre!");
- beep(120,.3,"sawtooth",.1);buzz(60);afterChange();
+ sfx.demolish();buzz(60);afterChange();
 }
 function upgrade(b){
  let up=UPGRADES[b.type];if(!up||!done(b))return;
  if(b.level>=3&&up.to===b.type){toast("Já está no nível máximo! ⭐");return}
  b.build={start:vNow,end:vNow+up.time*1000,from:b.type,to:up.to};
  toast("🏗️ Melhorando de graça... pronto em "+fmtTime(up.time),2400);
- sfx.place();buzz(35);closeSel();syncBuilding(b,true);afterChange();
+ sfx.build(true);buzz(35);closeSel();syncBuilding(b,true);afterChange();
 }
 function finishBuilds(){
  let changed=false;
@@ -404,13 +583,14 @@ function finishBuilds(){
  if(changed)afterChange();
 }
 function computeStats(){
- let st={pop:0,houses:0,roads:0,plazas:0,decor:0,commerce:0,jobs:0,powerCap:0,waterCap:0,sewageCap:0,happy:70,building:0,houseList:[]};
+ let st={pop:0,houses:0,roads:0,plazas:0,decor:0,commerce:0,jobs:0,prefeitura:0,income:0,expansions:S&&S.expansions?S.expansions.length:0,powerCap:0,waterCap:0,happy:70,building:0,houseList:[]};
  let occ=occMap(),services=[],plazas=[],shops=[],decors=[],safety=0;
  for(let b of S.buildings){
   if(isRoad(b.type)){st.roads++;continue}
   if(!done(b)){st.building++;continue}
   let it=itemOf(b);
-  if(isHouse(b.type)){st.houses++;st.pop+=it.pop||0;st.houseList.push(b)}
+  if(isHouse(b.type)){st.houses++;st.pop+=it.pop||0;st.income+=it.rent||0;st.houseList.push(b)}
+  else if(b.type==="prefeitura"){st.prefeitura++;st.jobs+=it.jobs||0}
   else if(b.type==="plaza"){st.plazas++;plazas.push(b)}
   else if(it.service){services.push(b);st[it.service+"Cap"]+=it.cap*Math.pow(2,(b.level||1)-1)}
   else if(it.jobs){st.commerce++;st.jobs+=it.jobs;shops.push(b)}
@@ -421,27 +601,28 @@ function computeStats(){
  for(let h of st.houseList){
   let score=0,missing=[];
   let nearRoad=[[1,0],[-1,0],[0,1],[0,-1]].some(d=>{let o=occ[(h.x+d[0])+","+(h.y+d[1])];return o&&isRoad(o.type)});
-  if(nearRoad)score+=15;else missing.push("🛣️");
-  [["power",25,"⚡"],["water",20,"💧"],["sewage",20,"🚽"]].forEach(([svc,pts,emo])=>{
+  if(nearRoad)score+=20;else missing.push("🛣️");
+  [["power",30,"⚡"],["water",25,"💧"]].forEach(([svc,pts,emo])=>{
    let inRange=services.some(b=>itemOf(b).service===svc&&Math.hypot(b.x-h.x,b.y-h.y)<=itemOf(b).radius+((b.level||1)-1)*2);
    let capOk=st.pop?Math.min(1,st[svc+"Cap"]/st.pop):1;
    if(inRange)score+=pts*capOk;else missing.push(emo);
    if(inRange&&capOk<1)missing.push(emo);
   });
-  if(plazas.some(b=>Math.hypot(b.x+.5-h.x,b.y+.5-h.y)<=itemOf(b).radius+((b.level||1)-1)*2))score+=10;else missing.push("🌳");
+  if(plazas.some(b=>Math.hypot(b.x+.5-h.x,b.y+.5-h.y)<=itemOf(b).radius+((b.level||1)-1)*2))score+=15;else missing.push("🌳");
   if(shops.some(b=>Math.hypot(b.x-h.x,b.y-h.y)<=8))score+=5;
   if(decors.some(b=>Math.hypot(b.x-h.x,b.y-h.y)<=5))score+=5;
   h._score=Math.round(Math.min(100,score));h._missing=missing;total+=h._score;
  }
  st.happy=st.houses?Math.round(total/st.houses):70;
  if(safety&&st.houses)st.happy=Math.min(100,st.happy+3);
+ if(st.prefeitura&&st.houses)st.happy=Math.min(100,st.happy+3);
  stats=st;return st;
 }
 function happyLabel(h){return h>=85?["🤩","Muito felizes!"]:h>=70?["😄","Felizes"]:h>=50?["😐","Mais ou menos"]:h>=30?["😟","Tristes"]:["😡","Revoltados!"]}
-function afterChange(){computeStats();updateHUD();checkMission();queueSave();updateGhost();if(selectedId)showSel(selectedId)}
+function afterChange(){computeStats();updateHUD();checkMission();queueSave();updateGhost();if(selectedId)showSel(selectedId);else if(expandChunk)showExpand(expandChunk[0],expandChunk[1])}
 function checkMission(){
  if(!S||demoMode||S.mission>=MISSIONS.length)return;
- if(MISSIONS[S.mission].test(stats)){S.mission++;gainXP(25);toast("🏆 Missão cumprida, prefeito!",3400);sfx.level();buzz([50,40,50]);updateHUD();queueSave()}
+ if(MISSIONS[S.mission].test(stats)){S.mission++;gainXP(25);toast("🏆 Missão cumprida, prefeito!",3400);sfx.mission();buzz([50,40,50]);updateHUD();queueSave()}
 }
 /* HUD / LOJA */
 function updateHUD(){
@@ -449,16 +630,18 @@ function updateHUD(){
  $("cityName").textContent="🏙️ "+S.name;
  $("lvlPill").textContent="⭐ Nv "+S.level;
  $("popPill").textContent="👥 "+stats.pop;
+ $("moneyPill").textContent="💰 "+Math.floor(S.money||0);
  let[face,label]=happyLabel(stats.happy);
  $("happyFace").textContent=stats.pop?face:"😐";
  $("happyFill").style.width=stats.happy+"%";
  $("happyFill").style.background=stats.happy>=70?"linear-gradient(90deg,#ffd94d,#7ee787)":stats.happy>=45?"linear-gradient(90deg,#ffb703,#ffd94d)":"linear-gradient(90deg,#e63946,#ff8c66)";
  $("happyTxt").textContent=stats.pop?("Felicidade "+stats.happy+"% • "+label):"Sem cidadãos ainda";
  function need(icon,name,cap){return '<span class="'+(stats.pop&&cap<stats.pop?"bad":"ok")+'">'+icon+" "+name+" "+cap+"/"+stats.pop+"</span>"}
- $("needs").innerHTML=need("⚡","Luz",stats.powerCap)+need("💧","Água",stats.waterCap)+need("🚽","Esgoto",stats.sewageCap)+
+ $("needs").innerHTML=need("⚡","Luz",stats.powerCap)+need("💧","Água",stats.waterCap)+
   '<span class="'+(stats.plazas?"ok":"bad")+'">🌳 Praças '+stats.plazas+'</span>'+
   (stats.building?'<span>🏗️ Construindo: '+stats.building+"</span>":"")+
-  '<span class="free">🆓 Tudo grátis, só tempo!</span>';
+  '<span class="free">🏠 Casas: +💰'+stats.income+'/5s</span>'+
+  (stats.expansions<20?'<span>🗺️ Expansão: 💰'+expansionPrice()+'</span>':'<span class="ok">🗺️ Mapa inteiro seu!</span>');
  let obj=$("objective");
  obj.textContent=S.mission<MISSIONS.length?("🎯 "+MISSIONS[S.mission].txt):"👑 Cidade completa, prefeito! Continue montando do seu jeito.";
  $("zoomLabel").textContent=Math.round(11200/cam.dist)+"%";
@@ -472,18 +655,18 @@ function renderShop(){
  let list=Object.keys(ITEMS).filter(k=>ITEMS[k].cat===cat);
  $("items").innerHTML=list.map(k=>{
   let it=ITEMS[k];
-  let extra=it.pop?"👥 "+it.pop+" cidadãos":it.cap?"Atende "+it.cap:it.jobs?"💼 "+it.jobs+" empregos":"";
+  let extra=it.pop?"👥 "+it.pop+" • 💰+"+(it.rent||0)+"/5s":it.cap?"Atende "+it.cap:it.jobs?"💼 "+it.jobs+" empregos":"";
   return '<button class="item'+(tool===k?" sel":"")+'" data-tool="'+k+'"><span class="emo">'+it.emo+"</span><b>"+it.name+"</b><span>🆓 Grátis</span><small>⏱️ "+(it.time?fmtTime(it.time):"na hora!")+(extra?" • "+extra:"")+"</small></button>";
  }).join("");
  document.querySelectorAll(".item").forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
  let it=ITEMS[tool];
  $("toolInfo").textContent=moveId?"📦 Toque no lugar novo pra mover a construção":(it?it.emo+" "+it.name+" — "+it.desc:"");
 }
-function setTool(t){tool=t;moveId=null;if(t!=="hand")closeSel();let c=ITEMS[t]&&ITEMS[t].cat;if(c&&c!==cat){cat=c;renderCats()}renderShop();rebuildGhost();sfx.tap()}
-$("objective").onclick=()=>{if(S&&S.mission<MISSIONS.length)setTool(MISSIONS[S.mission].tool)};
+function setTool(t){tool=t;moveId=null;if(t!=="hand")closeSel();let c=ITEMS[t]&&ITEMS[t].cat;if(c&&c!==cat){cat=c;renderCats()}renderShop();rebuildGhost();sfx.select()}
+$("objective").onclick=()=>{if(S&&S.mission<MISSIONS.length){let m=MISSIONS[S.mission];if(m.tool==="hand")zoomFit();else setTool(m.tool)}};
 /* PAINEL */
-function closeSel(){selectedId=null;$("selPanel").classList.remove("on");updateSelRing()}
-$("selClose").onclick=closeSel;
+function closeSel(){selectedId=null;expandChunk=null;$("selPanel").classList.remove("on");updateSelRing()}
+$("selClose").onclick=()=>{sfx.tap();closeSel()};
 function showSel(id){
  let b=S.buildings.find(o=>o.id===id);if(!b){closeSel();return}
  selectedId=id;let it=itemOf(b);
@@ -491,11 +674,11 @@ function showSel(id){
  let lines=[it.desc];
  if(!done(b))lines.push("🏗️ Construindo: faltam <b>"+fmtTime((b.build.end-vNow)/1000)+"</b> ("+Math.round(progress(b)*100)+"%)");
  else if(isHouse(b.type)){
-  lines.push("👥 "+it.pop+" cidadãos morando aqui.");
+  lines.push("👥 "+it.pop+" cidadãos morando aqui. 💰 Dá "+(it.rent||0)+" de dinheiro a cada 5 segundos.");
   let occ=occMap(),nearRoad=[[1,0],[-1,0],[0,1],[0,-1]].some(d=>{let o=occ[(b.x+d[0])+","+(b.y+d[1])];return o&&isRoad(o.type)});
   let svcOK=svc=>S.buildings.some(o=>done(o)&&itemOf(o).service===svc&&Math.hypot(o.x-b.x,o.y-b.y)<=itemOf(o).radius+((o.level||1)-1)*2);
   let plazaOK=S.buildings.some(o=>o.type==="plaza"&&done(o)&&Math.hypot(o.x+.5-b.x,o.y+.5-b.y)<=itemOf(o).radius+((o.level||1)-1)*2);
-  lines.push((nearRoad?"✅":"❌")+" Rua  "+(svcOK("power")?"✅":"❌")+" Luz  "+(svcOK("water")?"✅":"❌")+" Água  "+(svcOK("sewage")?"✅":"❌")+" Esgoto  "+(plazaOK?"✅":"❌")+" Praça");
+  lines.push((nearRoad?"✅":"❌")+" Rua  "+(svcOK("power")?"✅":"❌")+" Luz  "+(svcOK("water")?"✅":"❌")+" Água  "+(plazaOK?"✅":"❌")+" Praça");
   lines.push("😊 Felicidade desta casa: "+(b._score==null?"—":b._score+"%"));
  }
  else if(it.cap)lines.push("Atende até "+(it.cap*Math.pow(2,(b.level||1)-1))+" cidadãos por perto.");
@@ -507,8 +690,51 @@ function showSel(id){
  $("selBtns").innerHTML=btns;
  $("selPanel").classList.add("on");updateSelRing();
  let ub=$("upBtn");if(ub)ub.onclick=()=>upgrade(b);
- $("moveBtn").onclick=()=>{moveId=b.id;closeSel();renderShop();rebuildGhost();toast("📦 Toque no lugar novo da construção")};
+  $("moveBtn").onclick=()=>{sfx.tap();moveId=b.id;closeSel();renderShop();rebuildGhost();toast("📦 Toque no lugar novo da construção")};
  $("demoBtn").onclick=()=>demolish(b);
+}
+
+function showExpand(cx,cy){
+ if(chunkOwned(cx,cy)){closeSel();return}
+ selectedId=null;expandChunk=[cx,cy];updateSelRing();
+ let price=expansionPrice(),money=Math.floor(S.money||0),adj=chunkAdjacent(cx,cy);
+ $("selTitle").textContent="🗺️ Área nova da cidade";
+ $("selDesc").innerHTML="Esse pedaço de terra aumenta sua cidade em <b>6x6</b> quadrados pra construir rua, casa e prédio.<br>"+
+  (adj?("Preço: <b>💰 "+price+"</b> &nbsp;•&nbsp; Seu dinheiro: <b>💰 "+money+"</b><br>As casas dão dinheiro a cada 5 segundos.")
+      :"🔒 Primeiro compre a área do lado, pra cidade crescer juntinha.");
+ let btns="";
+ if(adj&&money>=price)btns+='<button class="up" id="buyExpandBtn">💰 Comprar área por '+price+'</button>';
+ else if(adj)btns+='<button class="up" id="buyExpandBtn">Faltam 💰 '+(price-money)+' — construa mais casas!</button>';
+ btns+='<button id="expandCloseBtn">Agora não</button>';
+ $("selBtns").innerHTML=btns;
+ $("selPanel").classList.add("on");
+ $("expandCloseBtn").onclick=()=>{sfx.tap();closeSel()};
+ let bb=$("buyExpandBtn");
+ if(bb)bb.onclick=()=>{
+  if(!chunkAdjacent(cx,cy))return;
+  if((S.money||0)<expansionPrice()){sfx.err();toast("💰 Falta dinheiro! As casas dão dinheiro a cada 5 segundos — construa mais casas.");return}
+  S.money-=expansionPrice();
+  S.expansions.push(chunkKey(cx,cy));
+  rebuildExpansionVisuals();
+  let wx=((cx+.5)*CHUNK-GW/2)*TILE,wz=((cy+.5)*CHUNK-GH/2)*TILE;
+  burst(wx,9,wz);confetti();
+  toast("🗺️ Área nova comprada, prefeito! Agora dá pra construir aqui também!",3800);
+  sfx.level();buzz([50,40,70]);
+  closeSel();afterChange();
+ };
+}
+function collectIncome(){
+ if(!S||demoMode||!stats||!stats.income)return;
+ S.money=(S.money||0)+stats.income;
+ sfx.coin();updateHUD();queueSave();
+ /* moedinha subindo numa casa */
+ if(stats.houseList.length&&bubbles.length<3){
+  let h=stats.houseList[Math.floor(Math.random()*stats.houseList.length)];
+  let el=document.createElement("div");
+  el.className="bubble";el.textContent="+💰"+(itemOf(h).rent||0);
+  $("bubbles").appendChild(el);
+  bubbles.push({x:h.x+.5,y:h.y+.5,h:modelHeight(h.type)+3,el:el,until:performance.now()+1900});
+ }
 }
 
 /* ============ CIDADE 3D (Three.js) ============ */
@@ -518,9 +744,10 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 if(THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 const scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xc4e6f7,300,980);
+scene.fog=new THREE.Fog(0xc4e6f7,430,1450);
 const camera=new THREE.PerspectiveCamera(45,1,.5,2400);
-const cam={tx:0,tz:0,dist:175,distT:175,az:.7,azT:.7};
+const cam={tx:0,tz:0,dist:175,distT:175,az:.7,azT:.7,tilt:0,tiltT:0};
+let spinDir=0,spinSince=0,lastCompass=-1;const keysDown=new Set();
 let roadsDirty=true;
 const hemi=new THREE.HemisphereLight(0xd8f2ff,0x5f9e4a,.95);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff2d8,2.5);
@@ -811,7 +1038,7 @@ const clouds=[];
   let a=seedRand(guard*1.7)*Math.PI*2,r=142+seedRand(guard*3.1)*300;
   let x=Math.cos(a)*r,z=Math.sin(a)*r;
   if(Math.abs(x)<half+15&&Math.abs(z)<half+15)continue;
-  if(z>168&&z<242)continue; /* não plantar dentro do rio */
+  if(z>208&&z<288)continue; /* não plantar dentro do rio */
   let sc=.9+seedRand(guard*5.3)*1.35;
   dummy.rotation.set(0,seedRand(guard)*3,0);dummy.scale.set(sc,sc,sc);
   dummy.position.set(x,1.5*sc-1.2,z);dummy.updateMatrix();trunkI.setMatrixAt(placed,dummy.matrix);
@@ -826,20 +1053,20 @@ const clouds=[];
  /* rio azul com margem de areia + lago, igual ao print */
  let waterMat=new THREE.MeshStandardMaterial({color:"#2fa8e0",roughness:.14,metalness:.05});
  let sandMat=mat("#ecd9a0",1);
- let sand=add(worldGroup,new THREE.PlaneGeometry(900,66),sandMat,0,-1.08,208,{rx:-Math.PI/2,rz:.1,cast:false});
- let river=add(worldGroup,new THREE.PlaneGeometry(900,50),waterMat,0,-.98,208,{rx:-Math.PI/2,rz:.1,cast:false});
+ let sand=add(worldGroup,new THREE.PlaneGeometry(900,66),sandMat,0,-1.08,248,{rx:-Math.PI/2,rz:.1,cast:false});
+ let river=add(worldGroup,new THREE.PlaneGeometry(900,50),waterMat,0,-.98,248,{rx:-Math.PI/2,rz:.1,cast:false});
  sand.receiveShadow=river.receiveShadow=true;
  for(let i=0;i<26;i++){
-  let x=-400+i*32+seedRand(i*7)*14,z=208+(seedRand(i*11)-.5)*34;
+  let x=-400+i*32+seedRand(i*7)*14,z=248+(seedRand(i*11)-.5)*34;
   let spark=add(worldGroup,new THREE.PlaneGeometry(9+seedRand(i)*12,1.1),
    new THREE.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.4,depthWrite:false}),
    x,-.9,z,{rx:-Math.PI/2,rz:.1,cast:false,recv:false});
  }
- let lakeSand=add(worldGroup,new THREE.CircleGeometry(72,30),sandMat,-228,-1.08,-168,{rx:-Math.PI/2,cast:false});
- let lake=add(worldGroup,new THREE.CircleGeometry(62,30),waterMat,-228,-.98,-168,{rx:-Math.PI/2,cast:false});
+ let lakeSand=add(worldGroup,new THREE.CircleGeometry(72,30),sandMat,-288,-1.08,-228,{rx:-Math.PI/2,cast:false});
+ let lake=add(worldGroup,new THREE.CircleGeometry(62,30),waterMat,-288,-.98,-228,{rx:-Math.PI/2,cast:false});
  lakeSand.receiveShadow=lake.receiveShadow=true;
  for(let i=0;i<14;i++){
-  let a=i/14*Math.PI*2,x=-228+Math.cos(a)*66,z=-168+Math.sin(a)*66;
+  let a=i/14*Math.PI*2,x=-288+Math.cos(a)*66,z=-228+Math.sin(a)*66;
   sph(worldGroup,2.2+seedRand(i*3)*2.4,x,-.6,z,"#9aa8b2",{flat:true,seg:8,sy:.65});
  }
  /* nuvens fofas */
@@ -858,7 +1085,7 @@ function registerAnim(ownerId,obj,kind,data){anims.push({owner:ownerId,obj:obj,k
 function tileCenter(b){let sz=sizeOf(b.type);return{x:(b.x+sz.w/2-GW/2)*TILE,z:(b.y+sz.h/2-GH/2)*TILE}}
 function modelHeight(type){
  return{house1:9.5,house2:11.5,apt:19.5,tower:36,shop:10,market:12,school:13,hospital:16,office:30,hotel:25,
- solar:6,water:16,sewage:8,plaza:9,police:12,fire:12,farm:12,tree:11,flowers:3,lamp:9,bench:3.5,fountain:8,
+ solar:6,water:16,plaza:9,prefeitura:21,police:12,fire:12,farm:12,tree:11,flowers:3,lamp:9,bench:3.5,fountain:8,
  playground:8,pool:7,statue:12,road:1,avenue:1}[type]||10;
 }
 /* árvore grande e bonita */
@@ -1084,21 +1311,6 @@ function buildService(b){
   let drop=new THREE.Mesh(boxGeo(2,2,.2),[mat("#155a8a"),mat("#155a8a"),mat("#155a8a"),mat("#155a8a"),signMat("💧","#155a8a"),mat("#155a8a")]);
   drop.position.set(0,11.9,3.65);g.add(drop);
   bush(g,-4,4,1);bush(g,4.1,-4,.9);
- }else if(b.type==="sewage"){
-  yardSlab(g,9.7,9.7,"#b9c4bb");
-  [[-2.2,-1.6,2.75],[2.3,1.9,2.35]].forEach((t,idx)=>{
-   cyl(g,t[2],t[2],2.6,t[0],1.55,t[1],"#7fae8d",{seg:22});
-   cyl(g,t[2]*.88,t[2]*.88,.3,t[0],2.95,t[1],"#8fd0b8",{seg:22,cast:false});
-   let arm=new THREE.Group();arm.position.set(t[0],3.35,t[1]);
-   bx(arm,t[2]*1.8,.22,.5,0,0,0,"#546e7a");
-   cyl(arm,.3,.3,.9,0,-.2,0,"#37474f",{seg:9});
-   g.add(arm);registerAnim(b.id,arm,"spin",{speed:idx?.35:-.28});
-  });
-  let side=commerceSideMat(COMMERCE.shop);
-  let hut=new THREE.Mesh(boxGeo(3.1,3,2.8),[side,side,mat("#5f9a72"),mat("#dfe8df"),commerceFrontMat({col:"#dfe8df",sign:"#5f9a72",name:"ESGOTO",emo:"🚽"}),side]);
-  hut.position.set(3.1,1.78,-3.2);hut.castShadow=hut.receiveShadow=true;g.add(hut);
-  cyl(g,.34,.34,4.4,.4,2.2,-3.4,"#8a97a3",{seg:9});
-  sph(g,.55,.4,4.7,-3.4,"#cfd8e0",{seg:10});
  }
  return g;
 }
@@ -1134,8 +1346,8 @@ function buildLamp(){
  let arm=cyl(g,.11,.11,2.1,.95,7.85,0,"#3c4a42",{seg:8});arm.rotation.z=Math.PI/2-.18;
  bx(g,1.15,.34,.62,1.95,8.05,0,"#37474f");
  sph(g,.42,1.95,7.78,0,null,{mat:emisMat("#ffd94d",1.5),seg:12,cast:false});
- let glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:"#ffd94d",transparent:true,opacity:.5,depthWrite:false}));
- glow.scale.set(4.6,4.6,1);glow.position.set(1.95,7.8,0);g.add(glow);
+ let glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:"#ffd94d",transparent:true,opacity:.68,depthWrite:false}));
+ glow.scale.set(5.6,5.6,1);glow.position.set(1.95,7.8,0);g.add(glow);
  return g;
 }
 let _glowTex=null;
@@ -1349,6 +1561,90 @@ function buildFarm(b){
  let t=buildTree(.85,b.seed+4);t.position.set(4.2,0,-.9);g.add(t);
  return g;
 }
+function prefeituraFrontMat(){
+ return texMat("prefeituraFront",384,256,(g,w,h)=>{
+  g.fillStyle="#f3e5c3";g.fillRect(0,0,w,h);
+  let gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,"rgba(255,255,255,.2)");gr.addColorStop(1,"rgba(120,90,40,.18)");
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.fillStyle="#ffffff";g.fillRect(0,0,w,16);
+  g.fillStyle="#2e7d43";g.fillRect(0,16,w,9);
+  for(let i=0;i<5;i++)drawWin(g,28+i*72,44,44,58,i===2);
+  for(let i=0;i<5;i++){if(i!==2)drawWin(g,28+i*72,132,44,62,false)}
+  /* porta grande do prefeito */
+  g.fillStyle="#ffffff";g.fillRect(162,124,60,132);
+  g.fillStyle="#5a3a1a";g.fillRect(168,130,48,126);
+  g.fillStyle="#ffd94d";g.beginPath();g.arc(206,198,4.5,0,7);g.fill();
+  g.fillStyle="#8a97a3";g.fillRect(0,h-14,w,14);
+ });
+}
+function prefeituraSideMat(){
+ return texMat("prefeituraSide",256,256,(g,w,h)=>{
+  g.fillStyle="#ecd9ae";g.fillRect(0,0,w,h);
+  g.fillStyle="#ffffff";g.fillRect(0,0,w,16);
+  g.fillStyle="#2e7d43";g.fillRect(0,16,w,9);
+  drawWin(g,30,46,46,58,false);drawWin(g,105,46,46,58,true);drawWin(g,180,46,46,58,false);
+  drawWin(g,30,140,46,64,true);drawWin(g,105,140,46,64,false);drawWin(g,180,140,46,64,false);
+  g.fillStyle="#8a97a3";g.fillRect(0,h-14,w,14);
+ });
+}
+function buildPrefeitura(b){
+ let g=new THREE.Group();
+ let slab=new THREE.Mesh(boxGeo(19.6,.34,19.6),[mat("#c9b98f"),mat("#c9b98f"),pavementMat(),mat("#c9b98f"),mat("#c9b98f"),mat("#c9b98f")]);
+ slab.position.y=.17;slab.receiveShadow=true;g.add(slab);
+ /* prédio principal */
+ let front=prefeituraFrontMat(),side=prefeituraSideMat();
+ let main=new THREE.Mesh(boxGeo(15.5,8.6,11),[side,side,mat("#b8543e"),mat("#8a97a3"),front,side]);
+ main.position.set(0,4.63,-1.6);main.castShadow=main.receiveShadow=true;g.add(main);
+ /* telhado */
+ add(g,prismGeo(16.6,3,12.2),mat("#b8543e",.8),0,8.93,-1.6);
+ bx(g,16.9,.55,12.5,0,8.85,-1.6,"#ffffff");
+ /* escadaria + colunas da entrada */
+ bx(g,11,.5,2.6,0,.55,5.6,"#d7dcd2");
+ bx(g,9.5,.5,2,0,1.02,4.9,"#e8edf2");
+ bx(g,8,.5,1.5,0,1.48,4.35,"#ffffff");
+ [-6.4,-3.9,-1.35,1.35,3.9,6.4].forEach(x=>{
+  cyl(g,.42,.48,6.4,x,4.9,4.55,"#ffffff",{seg:12});
+  bx(g,1.05,.45,1.05,x,1.85,4.55,"#e8edf2");
+  bx(g,1.05,.45,1.05,x,8.05,4.55,"#e8edf2");
+ });
+ bx(g,15.8,.85,2.6,0,8.65,4.35,"#ffffff");
+ let sign=new THREE.Mesh(boxGeo(10.5,1.9,.35),
+  [mat("#14532d"),mat("#14532d"),mat("#14532d"),mat("#14532d"),signMat("🏛️ PREFEITURA","#14532d"),mat("#14532d")]);
+ sign.position.set(0,8.65,5.75);sign.castShadow=true;g.add(sign);
+ /* torre do relógio */
+ bx(g,5.2,11.5,5.2,0,10.2,-2.2,"#f3e5c3");
+ bx(g,5.9,.7,5.9,0,15.9,-2.2,"#ffffff");
+ let clock=cyl(g,1.75,1.75,.35,0,13.6,.48,"#ffffff",{seg:24});
+ clock.rotation.x=Math.PI/2;
+ let rim=add(g,new THREE.TorusGeometry(1.75,.17,8,28),mat("#14532d",.6),0,13.6,.62,{cast:false});
+ bx(g,.18,1.25,.12,0,13.95,.72,"#17351f",{cast:false});
+ let minute=bx(g,.15,1.5,.12,.45,13.6,.72,"#17351f",{cast:false});minute.rotation.z=-Math.PI/2.6;
+ sph(g,.24,0,13.6,.74,"#ffd94d",{seg:9,cast:false});
+ add(g,coneGeo(3.9,3.6,4),mat("#2e7d43",.75),0,18,-2.2,{ry:Math.PI/4});
+ sph(g,.5,0,20.05,-2.2,"#ffd94d",{seg:10});
+ /* bandeira do Brasil tremulando */
+ cyl(g,.09,.11,4.6,0,21.6,-2.2,"#8a97a3",{seg:7});
+ let flag=new THREE.Group();flag.position.set(0,23.35,-2.2);
+ bx(flag,3.1,1.75,.1,1.6,0,0,"#1d9e4b",{cast:false});
+ let diamond=bx(flag,1.55,1.55,.13,1.6,0,0,"#ffd94d",{cast:false});diamond.rotation.z=Math.PI/4;
+ sph(flag,.42,1.6,0,.08,"#2456a6",{seg:10,cast:false,sz:.35});
+ g.add(flag);registerAnim(b.id,flag,"flag",{phase:b.seed});
+ /* postes, árvores e jardim na frente */
+ [-8.2,8.2].forEach((x,i)=>{
+  let lamp=buildLamp();lamp.position.set(x,.34,7.6);lamp.rotation.y=i?Math.PI+.5:-.5;g.add(lamp);
+  let t=buildTree(.85,b.seed+i*13);t.position.set(x,.3,-6.8);g.add(t);
+  bush(g,x*.72,7.9,1);
+ });
+ bx(g,5.5,.55,1.7,-5.6,.62,7.7,"#6b4a2f");bx(g,5.5,.55,1.7,5.6,.62,7.7,"#6b4a2f");
+ ["#ff5d8f","#ffd94d","#ffffff"].forEach((c,i)=>{
+  for(let j=0;j<5;j++){
+   sph(g,.3,-7.6+j*1.05,.98,7.7+((j+i)%2?.35:-.35),c,{seg:7,cast:false});
+   sph(g,.3,3.6+j*1.05,.98,7.7+((j+i)%2?-.35:.35),c,{seg:7,cast:false});
+  }
+ });
+ return g;
+}
+
 function buildModel(b){
  if(b.type==="house1"||b.type==="house2")return buildHouse(b);
  if(b.type==="apt")return buildApt(b);
@@ -1356,7 +1652,8 @@ function buildModel(b){
  if(b.type==="office")return buildTower(b,true);
  if(b.type==="farm")return buildFarm(b);
  if(COMMERCE[b.type])return buildCommerce(b);
- if(b.type==="solar"||b.type==="water"||b.type==="sewage")return buildService(b);
+ if(b.type==="solar"||b.type==="water")return buildService(b);
+ if(b.type==="prefeitura")return buildPrefeitura(b);
  if(b.type==="plaza")return buildPlaza(b);
  return buildDecor(b);
 }
@@ -1441,9 +1738,12 @@ function drawLabel(label,text,p){
 const cityGroup=new THREE.Group();scene.add(cityGroup);
 const meshById={};
 function facingOf(b){
- let occ=occMap();
- let dirs=[[0,1,0],[1,0,Math.PI/2],[0,-1,Math.PI],[-1,0,-Math.PI/2]];
- for(let d of dirs){let o=occ[(b.x+d[0])+","+(b.y+d[1])];if(o&&isRoad(o.type))return d[2]}
+ let occ=occMap(),sz=sizeOf(b.type),sides=[];
+ for(let i=0;i<sz.w;i++)sides.push([[b.x+i,b.y+sz.h],0]);
+ for(let i=0;i<sz.h;i++)sides.push([[b.x+sz.w,b.y+i],Math.PI/2]);
+ for(let i=0;i<sz.w;i++)sides.push([[b.x+i,b.y-1],Math.PI]);
+ for(let i=0;i<sz.h;i++)sides.push([[b.x-1,b.y+i],-Math.PI/2]);
+ for(let sd of sides){let o=occ[sd[0][0]+","+sd[0][1]];if(o&&isRoad(o.type))return sd[1]}
  return(b.seed%4)*Math.PI/2;
 }
 function removeBuildingMesh(id){
@@ -1486,7 +1786,7 @@ function rebuildRoads(){
  let roads=S.buildings.filter(b=>isRoad(b.type));
  if(!roads.length){scene.add(roadGroup);roadsDirty=false;return}
  let occ=occMap();
- let sidewalks=[],asphalts=[],dashes=[],stripes=[],medians=[],medTrunks=[],medTops=[],lampPoles=[],lampHeads=[];
+ let sidewalks=[],asphalts=[],dashes=[],stripes=[],medians=[],medTrunks=[],medTops=[],lampPoles=[],lampArms=[],lampHeads=[],lampPools=[];
  for(let b of roads){
   let cx=(b.x+.5-GW/2)*TILE,cz=(b.y+.5-GH/2)*TILE;
   sidewalks.push([cx,cz]);
@@ -1502,12 +1802,32 @@ function rebuildRoads(){
      stripes.push([cx+d[0]*3.9+(d[1]!==0?i*1.7:0),cz+d[1]*3.9+(d[0]!==0?i*1.7:0),d[0]!==0?0:Math.PI/2]);
    });
   }
+  let horiz=conns.some(d=>d[0]!==0),vert=conns.some(d=>d[1]!==0);
   if(b.type==="avenue"){
-   let horiz=conns.some(d=>d[0]!==0),vert=conns.some(d=>d[1]!==0);
    if(horiz&&!vert)medians.push([cx,cz,Math.PI/2]);
    else if(vert&&!horiz)medians.push([cx,cz,0]);
    if((b.x+b.y)%3===0&&(horiz!==vert)){medTrunks.push([cx,cz]);medTops.push([cx,cz])}
-   if((b.x*7+b.y*3)%5===0){lampPoles.push([cx+3.9,cz+3.9]);lampHeads.push([cx+3.9,cz+3.9])}
+  }
+  /* POSTES acesos iluminando a rua e a calçada (já prontos pra noite) */
+  let edge=b.type==="avenue"?4.68:4.45;
+  function streetLamp(px,pz,armRot,hx,hz){
+   let rot=Math.atan2(hx-px,hz-pz);
+   lampPoles.push([px,pz]);
+   lampArms.push([(px+hx)/2,(pz+hz)/2,rot]);
+   lampHeads.push([hx,hz,rot+Math.PI/2]);
+   lampPools.push([hx,hz]);
+  }
+  if(horiz&&!vert&&b.x%3===0){
+   let side=(Math.floor(b.x/3)%2)?1:-1;
+   streetLamp(cx,cz+side*edge,0,cx,cz+side*(edge-1.85));
+  }else if(vert&&!horiz&&b.y%3===0){
+   let side=(Math.floor(b.y/3)%2)?1:-1;
+   streetLamp(cx+side*edge,cz,Math.PI/2,cx+side*(edge-1.85),cz);
+  }else if(horiz&&vert&&(b.x+b.y)%2===0){
+   let sx=(b.x%2)?1:-1,sz=(b.y%2)?1:-1;
+   streetLamp(cx+sx*edge,cz+sz*edge,Math.PI/4,cx+sx*(edge-1.3),cz+sz*(edge-1.3));
+  }else if(!conns.length){
+   streetLamp(cx+edge,cz+edge,Math.PI/4,cx+edge-1.3,cz+edge-1.3);
   }
  }
  function inst(geo,material,list,y,fn){
@@ -1524,12 +1844,86 @@ function rebuildRoads(){
  inst(boxGeo(1.7,.55,10),mat("#57a244",1),medians,.42);
  inst(cylGeo(.22,.34,2.4,7),mat("#7a4a21",1),medTrunks,1.6);
  inst(new THREE.IcosahedronGeometry(1.75,0),flatMat("#2e8b47"),medTops,4.3);
- inst(cylGeo(.13,.18,6.6,7),mat("#3c4a42",.6),lampPoles,3.6);
- let heads=inst(sphGeo(.42,10),emisMat("#ffd94d",1.4),lampHeads,7.05);
+ inst(cylGeo(.14,.2,7,7),mat("#3c4a42",.6),lampPoles,3.8);
+ inst(boxGeo(.2,.2,2.1),mat("#3c4a42",.6),lampArms,7.35);
+ inst(boxGeo(1.05,.32,.6),mat("#37474f",.6),lampHeads,7.5);
+ inst(sphGeo(.46,10),emisMat("#ffd94d",1.9),lampHeads,7.18);
+ let pools=inst(new THREE.CircleGeometry(3.6,20),
+  new THREE.MeshBasicMaterial({color:"#ffd94d",transparent:true,opacity:.17,depthWrite:false}),
+  lampPools,.47,d=>{d.rotation.x=-Math.PI/2});
+ if(pools)pools.renderOrder=2;
  scene.add(roadGroup);roadsDirty=false;
  /* casas viram pra rua nova */
  for(let b of S.buildings)if(!isRoad(b.type))syncBuilding(b);
 }
+/* áreas de expansão: terra trancada com placa de preço em volta do quadrado inicial */
+let expansionGroup=null;
+function expandSignTex(text){
+ return makeTex("expandSign"+text,320,170,(g,w,h)=>{
+  g.fillStyle="#8a5a2b";g.fillRect(w/2-7,104,14,62);
+  g.fillStyle="#fff8e1";g.beginPath();g.roundRect(18,10,w-36,104,20);g.fill();
+  g.strokeStyle="#e8a013";g.lineWidth=7;g.beginPath();g.roundRect(22,14,w-44,96,17);g.stroke();
+  g.fillStyle="#4a2f00";g.textAlign="center";g.textBaseline="middle";
+  g.font="900 44px system-ui,sans-serif";
+  g.fillText(text,w/2,50);
+  g.font="800 25px system-ui,sans-serif";g.fillStyle="#2c5236";
+  g.fillText("toque pra comprar",w/2,88);
+ });
+}
+function rebuildExpansionVisuals(){
+ if(expansionGroup){scene.remove(expansionGroup);expansionGroup.traverse(o=>{if(o.dispose)o.dispose()})}
+ expansionGroup=new THREE.Group();
+ if(!S){scene.add(expansionGroup);return}
+ let locked=[];
+ for(let cx=0;cx<GW/CHUNK;cx++)for(let cy=0;cy<GH/CHUNK;cy++)
+  if(!chunkOwned(cx,cy))locked.push([cx,cy]);
+ if(!locked.length){scene.add(expansionGroup);return}
+ let overlayMat=new THREE.MeshBasicMaterial({color:"#17401f",transparent:true,opacity:.44,depthWrite:false});
+ let edgeMat=new THREE.MeshBasicMaterial({color:"#ffd94d",transparent:true,opacity:.85});
+ let planeGeo=new THREE.PlaneGeometry(CHUNK*TILE,CHUNK*TILE);
+ let treePts=[];
+ for(let [cx,cy] of locked){
+  let wx=((cx+.5)*CHUNK-GW/2)*TILE,wz=((cy+.5)*CHUNK-GH/2)*TILE;
+  let plane=new THREE.Mesh(planeGeo,overlayMat);
+  plane.rotation.x=-Math.PI/2;plane.position.set(wx,.08,wz);plane.renderOrder=1;
+  expansionGroup.add(plane);
+  let half=CHUNK*TILE/2;
+  [[0,-half,CHUNK*TILE,.55],[0,half,CHUNK*TILE,.55],[-half,0,.55,CHUNK*TILE],[half,0,.55,CHUNK*TILE]].forEach(e=>{
+   let edge=new THREE.Mesh(boxGeo(e[2],.22,e[3]),edgeMat);
+   edge.position.set(wx+e[0],.16,wz+e[1]);expansionGroup.add(edge);
+  });
+  let adj=chunkAdjacent(cx,cy);
+  let sign=new THREE.Sprite(new THREE.SpriteMaterial({
+   map:expandSignTex(adj?("🔒 💰 "+expansionPrice()):"🔒"),transparent:true,depthWrite:false}));
+  sign.scale.set(31,16.5,1);sign.position.set(wx,12,wz);
+  expansionGroup.add(sign);
+  /* arvorezinhas na terra ainda não comprada */
+  for(let i=0;i<13;i++){
+   let seed=cx*131+cy*57+i*17;
+   let x=wx+(seedRand(seed)-.5)*(CHUNK*TILE-9);
+   let z=wz+(seedRand(seed*3)-.5)*(CHUNK*TILE-9);
+   if(Math.hypot(x-wx,z-wz)<9)continue;
+   treePts.push([x,z,.85+seedRand(seed*7)*.7]);
+  }
+ }
+ function instTrees(geo,material,yBase){
+  let im=new THREE.InstancedMesh(geo,material,treePts.length);
+  let dummy=new THREE.Object3D();
+  treePts.forEach((pt,i)=>{
+   dummy.position.set(pt[0],yBase*pt[2],pt[1]);
+   dummy.rotation.set(0,seedRand(i*3.7)*3,0);
+   dummy.scale.set(pt[2],pt[2],pt[2]);
+   dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);
+  });
+  im.castShadow=true;expansionGroup.add(im);
+ }
+ instTrees(cylGeo(.34,.5,3,7),mat("#6e4a26",1),1.5);
+ instTrees(coneGeo(2.75,6.4,9),flatMat("#1f6b3a"),6);
+ instTrees(coneGeo(2,5,9),flatMat("#2e8b47"),8.6);
+ instTrees(coneGeo(1.25,3.6,9),flatMat("#37a457"),11);
+ scene.add(expansionGroup);
+}
+
 /* prévia fantasma do que vai construir */
 let ghost=null,ghostMats=[];
 function rebuildGhost(){
@@ -1637,7 +2031,7 @@ function spawnAgent(isCar){
  let dirs=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>{let o=buildingAt(r.x+d[0],r.y+d[1]);return o&&isRoad(o.type)});
  if(!dirs.length)return null;
  let d=dirs[Math.floor(Math.random()*dirs.length)];
- return{x:r.x+.5,y:r.y+.5,dx:d[0],dy:d[1],tx:r.x+.5+d[0],ty:r.y+.5+d[1],speed:isCar?.9+Math.random()*.55:.36+Math.random()*.17,
+ return{x:r.x+.5,y:r.y+.5,dx:d[0],dy:d[1],tx:r.x+.5+d[0],ty:r.y+.5+d[1],speed:isCar?.9+Math.random()*.55:.34+Math.random()*.2,
   col:isCar?CARCOL[Math.floor(Math.random()*CARCOL.length)]:SHIRT[Math.floor(Math.random()*SHIRT.length)],
   skin:SKIN[Math.floor(Math.random()*SKIN.length)],phase:Math.random()*9,side:Math.random()<.5?-1:1,mesh:null,variant:Math.floor(Math.random()*3)};
 }
@@ -1727,9 +2121,14 @@ function buildCar(a){
 function syncAgentMeshes(dt){
  for(let a of citizens){
   if(!a.mesh){a.mesh=buildCitizen(a);scene.add(a.mesh)}
-  let px=a.x+(-a.dy)*.34*a.side,py=a.y+(a.dx)*.34*a.side;
-  a.mesh.position.set((px-GW/2)*TILE,.42+Math.abs(Math.sin(a.phase))*.14,(py-GH/2)*TILE);
-  a.mesh.rotation.y=Math.atan2(a.dx,a.dy);
+  /* calçada: bem na beirinha da rua, fora do asfalto dos carros */
+  let px=a.x+(-a.dy)*.445*a.side,py=a.y+(a.dx)*.445*a.side;
+  if(a.rx==null){a.rx=px;a.ry=py}
+  a.rx+=(px-a.rx)*Math.min(1,dt*7);a.ry+=(py-a.ry)*Math.min(1,dt*7);
+  a.mesh.position.set((a.rx-GW/2)*TILE,.42+Math.abs(Math.sin(a.phase))*.14,(a.ry-GH/2)*TILE);
+  let targetRot=Math.atan2(a.dx,a.dy),dr=targetRot-a.mesh.rotation.y;
+  while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;
+  a.mesh.rotation.y+=dr*Math.min(1,dt*9);
   let u=a.mesh.userData,sw=Math.sin(a.phase)*.75;
   u.legL.rotation.x=sw;u.legR.rotation.x=-sw;u.armL.rotation.x=-sw*.8;u.armR.rotation.x=sw*.8;
  }
@@ -1749,7 +2148,7 @@ function spawnBubble(){
  if(unhappy.length&&Math.random()<.78){
   let h=unhappy[Math.floor(Math.random()*unhappy.length)];
   let emo=h._missing[Math.floor(Math.random()*h._missing.length)];
-  txt={"⚡":"Cadê a luz? ⚡","💧":"Quero água! 💧","🚽":"Que fedor! 🚽","🌳":"Quero uma praça! 🌳","🛣️":"Cadê a rua? 🛣️"}[emo]||"😟";
+  txt={"⚡":"Cadê a luz? ⚡","💧":"Quero água! 💧","🌳":"Quero uma praça! 🌳","🛣️":"Cadê a rua? 🛣️"}[emo]||"😟";
   bad=true;x=h.x+.5;y=h.y+.5;hgt=modelHeight(h.type)+3;
  }else if(citizens.length){
   let a=citizens[Math.floor(Math.random()*citizens.length)];
@@ -1795,17 +2194,24 @@ function clampCam(){
  let lim=GW*TILE/2+26;
  cam.tx=Math.max(-lim,Math.min(lim,cam.tx));
  cam.tz=Math.max(-lim,Math.min(lim,cam.tz));
- cam.distT=Math.max(16,Math.min(470,cam.distT));
+ cam.distT=Math.max(16,Math.min(640,cam.distT));
 }
 function updateCamera(dt){
  if(demoMode&&!playing)cam.azT+=dt*.055;
+ /* segurar ⟲ ⟳ (ou Q/E no PC): gira sem parar, 360° e continua */
+ if(spinDir&&performance.now()-spinSince>170)cam.azT+=spinDir*dt*1.85;
+ if(playing&&keysDown.has("q"))cam.azT-=dt*1.85;
+ if(playing&&keysDown.has("e"))cam.azT+=dt*1.85;
  let k=1-Math.exp(-dt*7);
  cam.dist+=(cam.distT-cam.dist)*k;
  cam.az+=(cam.azT-cam.az)*k;
+ cam.tilt+=(cam.tiltT-cam.tilt)*k;
+ /* mantém os ângulos pequenos depois de muitas voltas */
+ if(Math.abs(cam.azT)>Math.PI*16){let sh=Math.round(cam.azT/(Math.PI*2))*Math.PI*2;cam.azT-=sh;cam.az-=sh}
  clampCam();
  /* de longe: bem do alto; de perto: ângulo baixo pra ver a casinha */
  let t=Math.max(0,Math.min(1,(cam.dist-16)/330));
- let polar=(63-27*t)*Math.PI/180;
+ let polar=Math.max(.3,Math.min(1.32,(63-27*t)*Math.PI/180+cam.tilt));
  let sp=Math.sin(polar);
  camera.position.set(
   cam.tx+cam.dist*sp*Math.sin(cam.az),
@@ -1814,20 +2220,40 @@ function updateCamera(dt){
  camera.lookAt(cam.tx,2.5,cam.tz);
  sun.position.set(cam.tx+95,145,cam.tz+55);
  sun.target.position.set(cam.tx,0,cam.tz);
- if(playing)$("zoomLabel").textContent=Math.round(11200/cam.dist)+"%";
+ if(playing){
+  $("zoomLabel").textContent=Math.round(11200/cam.dist)+"%";
+  let deg=Math.round(((cam.az*180/Math.PI)%360+360)%360);
+  if(deg!==lastCompass){lastCompass=deg;$("compassLabel").textContent="🧭 "+deg+"°"}
+ }
 }
-function zoomBy(f){cam.distT=Math.max(16,Math.min(470,cam.distT*f));clampCam()}
+function zoomBy(f){cam.distT=Math.max(16,Math.min(640,cam.distT*f));clampCam()}
 function zoomFit(){
  let aspect=window.innerWidth/Math.max(1,window.innerHeight);
  cam.tx=0;cam.tz=0;
- cam.distT=aspect<.65?445:aspect<1?355:285;
- clampCam();sfx.tap();
+ cam.distT=aspect<.65?575:aspect<1?465:370;
+ clampCam();sfx.whoosh();
  toast("🏙️ Cidade inteira do alto! Aperte com 2 dedos pra dar zoom e ver de perto.",3200);
 }
-$("zoomIn").onclick=()=>{zoomBy(.68);sfx.tap()};
-$("zoomOut").onclick=()=>{zoomBy(1/.68);sfx.tap()};
+$("zoomIn").onclick=()=>{zoomBy(.68);sfx.whoosh()};
+$("zoomOut").onclick=()=>{zoomBy(1/.68);sfx.whoosh()};
 $("zoomFit").onclick=zoomFit;
-$("rotateBtn").onclick=()=>{cam.azT+=Math.PI/4;sfx.tap();toast("⟳ Girando a câmera pra ver a cidade de outro lado!",1800)};
+/* ⟲ ⟳: toque gira 45°, SEGURAR gira 360° em volta da cidade inteira */
+function bindRotate(btn,dir){
+ btn.addEventListener("pointerdown",e=>{
+  e.preventDefault();audio();spinDir=dir;spinSince=performance.now();sfx.whoosh();
+ });
+ function release(){
+  if(spinDir!==dir)return;
+  if(performance.now()-spinSince<=260)cam.azT+=dir*Math.PI/4;
+  spinDir=0;
+ }
+ btn.addEventListener("pointerup",release);
+ btn.addEventListener("pointerleave",release);
+ btn.addEventListener("pointercancel",release);
+ btn.addEventListener("click",e=>{if(e.detail===0)cam.azT+=dir*Math.PI/4}); /* teclado */
+}
+bindRotate($("rotateBtn"),1);
+bindRotate($("rotateLeftBtn"),-1);
 function panBy(dx,dy){
  let k=cam.dist*2*Math.tan(camera.fov*Math.PI/360)/Math.max(1,window.innerHeight);
  let fx=-Math.sin(cam.az),fz=-Math.cos(cam.az);
@@ -1847,17 +2273,18 @@ function tileAt(px,py){
 }
 function tapTile(t){
  if(!t||t.x<0||t.y<0||t.x>=GW||t.y>=GH)return;
+ if(!tileOwned(t.x,t.y)){showExpand(Math.floor(t.x/CHUNK),Math.floor(t.y/CHUNK));sfx.select();return}
  if(moveId){
   let b=S.buildings.find(o=>o.id===moveId);
   if(b&&canPlace(b.type,t.x,t.y,b.id)){
-   b.x=t.x;b.y=t.y;moveId=null;toast("📦 Construção movida!");sfx.place();
+   b.x=t.x;b.y=t.y;moveId=null;toast("📦 Construção movida!");sfx.move();
    syncBuilding(b,true);renderShop();rebuildGhost();afterChange();
   }else{sfx.err();toast("Não cabe aí! Escolhe um lugar livre.")}
   return;
  }
  if(tool==="hand"){
   let b=buildingAt(t.x,t.y);
-  if(b&&!isRoad(b.type)){showSel(b.id);sfx.tap()}else closeSel();
+  if(b&&!isRoad(b.type)){showSel(b.id);sfx.select()}else closeSel();
   return;
  }
  if(tool==="bulldoze"){
@@ -1880,13 +2307,14 @@ canvas.addEventListener("pointerdown",e=>{
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pointers.size===2){
   let pts=[...pointers.values()];
-  pinch={d:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),cx:(pts[0].x+pts[1].x)/2,cy:(pts[0].y+pts[1].y)/2};
+  pinch={d:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),cx:(pts[0].x+pts[1].x)/2,cy:(pts[0].y+pts[1].y)/2,
+   ang:Math.atan2(pts[1].y-pts[0].y,pts[1].x-pts[0].x)};
   drag=null;if(ghost)ghost.visible=false;return;
  }
  let t=tileAt(e.clientX,e.clientY);hover=t;updateGhost();
- drag={sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,button:e.button,time:performance.now()};
+ drag={sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,button:e.button,time:performance.now(),orbit:e.button===2||e.shiftKey};
  painted=new Set();
- if(e.button===0&&tool!=="hand"&&PAINTABLE.includes(tool)&&!moveId&&t){
+ if(e.button===0&&!e.shiftKey&&tool!=="hand"&&PAINTABLE.includes(tool)&&!moveId&&t){
   tapTile(t);painted.add(t.x+","+t.y);drag.painted=true;
  }
 });
@@ -1897,8 +2325,13 @@ canvas.addEventListener("pointermove",e=>{
   let d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
   let cx=(pts[0].x+pts[1].x)/2,cy=(pts[0].y+pts[1].y)/2;
   if(pinch.d>0&&d>0)zoomBy(pinch.d/d);
+  /* girar os dois dedos gira a câmera em volta da cidade, 360° */
+  let ang=Math.atan2(pts[1].y-pts[0].y,pts[1].x-pts[0].x),dAng=ang-pinch.ang;
+  while(dAng>Math.PI)dAng-=Math.PI*2;
+  while(dAng<-Math.PI)dAng+=Math.PI*2;
+  if(Math.abs(dAng)<.6)cam.azT+=dAng;
   panBy(cx-pinch.cx,cy-pinch.cy);
-  pinch={d:d,cx:cx,cy:cy};
+  pinch={d:d,cx:cx,cy:cy,ang:ang};
   return;
  }
  if(!playing)return;
@@ -1907,7 +2340,10 @@ canvas.addEventListener("pointermove",e=>{
  let dx=e.clientX-drag.lx,dy=e.clientY-drag.ly;
  if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>10)drag.moved=true;
  if(drag.moved){
-  if(tool==="hand"||drag.button===1||drag.button===2||moveId||!PAINTABLE.includes(tool)){
+  if(drag.orbit){
+   cam.azT+=dx*.009;
+   cam.tiltT=Math.max(-.3,Math.min(.3,cam.tiltT-dy*.0032));
+  }else if(tool==="hand"||drag.button===1||moveId||!PAINTABLE.includes(tool)){
    panBy(dx,dy);
   }else if(PAINTABLE.includes(tool)){
    let t=tileAt(e.clientX,e.clientY);
@@ -1921,7 +2357,7 @@ function endPointer(e){
  pointers.delete(e.pointerId);
  if(pointers.size<2)pinch=null;
  if(!drag)return;
- if(!drag.moved&&!drag.painted&&drag.button===0&&performance.now()-drag.time<700)
+ if(!drag.moved&&!drag.painted&&!drag.orbit&&drag.button===0&&performance.now()-drag.time<700)
   tapTile(tileAt(e.clientX,e.clientY));
  drag=null;updateGhost();
 }
@@ -1946,11 +2382,12 @@ window.addEventListener("keydown",e=>{
  else if(e.key==="ArrowDown"||e.key==="s")panBy(0,-st);
  else if(e.key==="+"||e.key==="=")zoomBy(.8);
  else if(e.key==="-")zoomBy(1.25);
- else if(e.key==="q")cam.azT-=Math.PI/4;
- else if(e.key==="e")cam.azT+=Math.PI/4;
+ else if(e.key==="q"||e.key==="e")keysDown.add(e.key);
 });
+window.addEventListener("keyup",e=>keysDown.delete(e.key));
+window.addEventListener("blur",()=>{keysDown.clear();spinDir=0});
 /* loop principal */
-let lastT=performance.now();
+let lastT=performance.now(),workTimer=.6,ambientTimer=2.5,incomeTimer=5;
 function loop(now){
  requestAnimationFrame(loop);
  let dt=Math.min(.05,(now-lastT)/1000);lastT=now;
@@ -1982,8 +2419,10 @@ function loop(now){
   if(S&&(playing||demoMode)){
    let q=cfg.quality,spd=playing?speed:1;
    if(spd>0){
-    let wantCit=demoMode?16:Math.min(q==="leve"?14:q==="medio"?26:40,Math.round((stats?stats.pop:0)*.45));
-    let wantCar=demoMode?9:Math.min(q==="leve"?5:q==="medio"?10:16,Math.floor(roadTiles().length/3));
+    let nRoads=roadTiles().length;
+    /* gente andando na calçada desde a primeira rua, mais gente conforme a cidade cresce */
+    let wantCit=demoMode?22:nRoads>=2?Math.min(q==="leve"?16:q==="medio"?30:44,7+Math.round((stats?stats.pop:0)*.32)):0;
+    let wantCar=demoMode?9:nRoads>=3?Math.min(q==="leve"?5:q==="medio"?10:16,Math.max(2,Math.floor(nRoads/3))):0;
     updateAgents(citizens,dt*spd,false,wantCit);
     updateAgents(cars,dt*spd,true,wantCar);
     syncAgentMeshes(dt*spd);
@@ -2014,6 +2453,26 @@ function loop(now){
   }
   clouds.forEach(c=>{c.position.x+=c.userData.speed*dt;if(c.position.x>520)c.position.x=-520});
   if(selRing.visible)selRing.children[0].material.opacity=.2+.13*Math.sin(t*5);
+  /* casas dando dinheiro */
+  if(playing&&speed>0){
+   incomeTimer-=dt*speed;
+   if(incomeTimer<=0){incomeTimer=5;collectIncome()}
+  }
+  /* barulho de obra enquanto tem construção subindo */
+  if(playing&&speed>0&&stats&&stats.building>0){
+   workTimer-=dt;
+   if(workTimer<=0){workTimer=.55+Math.random()*.85;sfx.work()}
+  }
+  /* ambiente: passarinho, carro passando, rua ao fundo */
+  ambientTimer-=dt;
+  if(ambientTimer<=0){
+   ambientTimer=4+Math.random()*6;
+   updateAmbient();
+   if(cfg.sound&&AC&&!document.hidden){
+    if(Math.random()<.62)sfx.bird();
+    else if(cars.length)sfx.carPass();
+   }
+  }
   updateParticles(dt);
   updateCamera(dt);
   if(playing)updateBubbles();
@@ -2027,27 +2486,28 @@ function loop(now){
 /* cidade de vitrine atrás do menu (só pra mostrar o modelo 3D) */
 function demoCity(){
  let list=[],id=1;
- function addB(type,x,y,seed){list.push({id:id++,type:type,x:x,y:y,level:1,seed:seed||id*37})}
+ function addB(type,x,y,seed){list.push({id:id++,type:type,x:x+CHUNK,y:y+CHUNK,level:1,seed:seed||id*37})}
  for(let y=3;y<=20;y++)addB("road",11,y);
  for(let x=3;x<=20;x++)addB("avenue",x,11);
  addB("house1",9,9,11);addB("house2",13,9,23);addB("house1",9,13,41);addB("apt",13,13,7);
  addB("tower",15,8,19);addB("office",8,8,29);addB("shop",9,15,31);addB("market",14,15,43);
  addB("school",15,13,53);addB("hospital",7,9,61);addB("hotel",16,10,71);addB("plaza",6,13,83);
- addB("solar",17,14,97);addB("water",8,5,103);addB("sewage",16,5,109);addB("police",13,15,113);
+ addB("solar",17,14,97);addB("water",8,5,103);addB("tree",16,5,109);addB("police",13,15,113);
  addB("fire",9,7,127);addB("house2",17,8,131);addB("apt",7,15,137);addB("house1",18,13,139);
- addB("tree",5,5,149);addB("tree",18,7,151);addB("tree",5,17,157);addB("tree",18,17,163);
+ addB("prefeitura",3,6,149);addB("tree",5,5,149);addB("tree",18,7,151);addB("tree",5,17,157);addB("tree",18,17,163);
  addB("tree",12,8,167);addB("flowers",10,10,173);addB("lamp",10,12,179);addB("lamp",12,10,181);
  addB("fountain",17,9,191);addB("playground",6,16,197);addB("pool",15,17,199);addB("statue",12,12,211);
  addB("bench",10,13,223);addB("tree",4,11,227);addB("farm",19,15,233);addB("house1",5,13,239);
  /* a árvore não pode ficar em cima da avenida */
- list=list.filter(b=>!(b.type==="tree"&&b.x===4&&b.y===11));
+ list=list.filter(b=>!(b.type==="tree"&&b.x===10&&b.y===17));
  addB("tree",4,9,229);
- return{name:"Cidade",xp:0,level:1,buildings:list,mission:0,created:Date.now(),vNow:Date.now(),v:3};
+ let all=[];for(let cx=0;cx<6;cx++)for(let cy=0;cy<6;cy++)all.push(cx+","+cy);
+ return{name:"Cidade",xp:0,level:1,money:9999,expansions:all,buildings:list,mission:0,created:Date.now(),vNow:Date.now(),v:4};
 }
 /* BOTÕES / MODAIS */
 function openModal(id){$(id).classList.add("on")}
 function closeModal(id){$(id).classList.remove("on")}
-document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{sfx.tap();closeModal(b.dataset.close)});
 $("playBtn").onclick=()=>{
  sfx.tap();
  let d=loadSave();
@@ -2055,21 +2515,23 @@ $("playBtn").onclick=()=>{
  else{$("overwriteWarn").style.display="none";openModal("nameModal");setTimeout(()=>$("cityInput").focus(),80)}
 };
 $("startBtn").onclick=()=>{
+ sfx.select();
  let name=$("cityInput").value.trim()||"Cidade do Thiago";
  closeModal("nameModal");startGame(newState(name),true);
 };
 $("saveMenuBtn").onclick=()=>{
+ sfx.tap();
  let d=loadSave();
  if(!d){toast("Ainda não tem cidade salva. Aperta Jogar pra começar!");return}
  $("saveDesc").textContent="🏙️ "+d.name+" • Nível "+(d.level||1)+" • "+d.buildings.length+" construções. Sua cidade fica salva neste aparelho.";
  openModal("saveModal");
 };
-$("continueBtn").onclick=()=>{closeModal("saveModal");let d=loadSave();if(d)startGame(d,false)};
-$("deleteSaveBtn").onclick=()=>{localStorage.removeItem(SAVE_KEY);closeModal("saveModal");refreshSaveInfo();toast("Cidade apagada. Bora começar outra!")};
-$("cfgBtn").onclick=()=>{syncCfg();openModal("cfgModal")};
-$("helpBtn").onclick=()=>openModal("helpModal");
+$("continueBtn").onclick=()=>{sfx.select();closeModal("saveModal");let d=loadSave();if(d)startGame(d,false)};
+$("deleteSaveBtn").onclick=()=>{sfx.demolish();localStorage.removeItem(SAVE_KEY);closeModal("saveModal");refreshSaveInfo();toast("Cidade apagada. Bora começar outra!")};
+$("cfgBtn").onclick=()=>{sfx.tap();syncCfg();openModal("cfgModal")};
+$("helpBtn").onclick=()=>{sfx.tap();openModal("helpModal")};
 $("saveBtn").onclick=()=>saveGame(true);
-$("menuBtn").onclick=toMenu;
+$("menuBtn").onclick=()=>{sfx.tap();toMenu()};
 $("speedBtn").onclick=()=>{
  speed=speed===1?2:speed===2?3:speed===3?0:1;
  $("speedBtn").textContent=speed===0?"⏸️":speed===1?"▶️":speed===2?"⏩":"🚀";
@@ -2083,16 +2545,16 @@ function syncCfg(){
 }
 function saveCfg(){try{localStorage.setItem(CFG_KEY,JSON.stringify(cfg))}catch(e){}syncCfg();applyQuality()}
 document.querySelectorAll("#qualitySeg button").forEach(b=>b.onclick=()=>{cfg.quality=b.dataset.q;saveCfg();sfx.tap()});
-document.querySelectorAll("#soundSeg button").forEach(b=>b.onclick=()=>{cfg.sound=+b.dataset.s;saveCfg();sfx.tap()});
-document.querySelectorAll("#vibSeg button").forEach(b=>b.onclick=()=>{cfg.vib=+b.dataset.v;saveCfg();buzz(30)});
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)saveGame(false)});
+document.querySelectorAll("#soundSeg button").forEach(b=>b.onclick=()=>{cfg.sound=+b.dataset.s;saveCfg();if(cfg.sound){audio();sfx.select();updateAmbient()}else updateAmbient()});
+document.querySelectorAll("#vibSeg button").forEach(b=>b.onclick=()=>{cfg.vib=+b.dataset.v;saveCfg();sfx.tap();buzz(30)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(playing)saveGame(false);updateAmbient();if(AC)AC.suspend()}else if(cfg.sound&&AC){AC.resume();updateAmbient()}});
 window.addEventListener("beforeunload",()=>{if(playing)saveGame(false)});
 setInterval(()=>{if(playing)saveGame(false)},20000);
 /* início: vitrine 3D girando atrás do menu */
 S=demoCity();demoMode=true;vNow=Date.now();
 uid=1+S.buildings.reduce((m,b)=>Math.max(m,b.id),0);
 applyQuality();resize();
-rebuildAllBuildings();computeStats();
+rebuildAllBuildings();rebuildExpansionVisuals();computeStats();
 cam.dist=175;cam.distT=168;cam.az=.7;cam.azT=.7;
 renderCats();renderShop();refreshSaveInfo();syncCfg();
 requestAnimationFrame(loop);
