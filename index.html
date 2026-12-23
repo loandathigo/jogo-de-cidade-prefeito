@@ -44,7 +44,8 @@ button{font-family:inherit;cursor:pointer;border:none;min-height:36px}
 #hud.on{display:grid;grid-template-columns:1fr auto;grid-template-areas:"city actions" "happy actions";row-gap:5px;column-gap:8px}
 #cityInfo{grid-area:city;min-width:0}
 #cityLine{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
-#cityName{font-weight:900;font-size:15px;overflow:hidden;text-overflow:ellipsis}
+#cityName{font-weight:900;font-size:15px;overflow:hidden;text-overflow:ellipsis;background:rgba(255,255,255,.22);color:#fff;border-radius:99px;padding:3px 10px;min-height:0;white-space:nowrap}
+#cityName:active{background:rgba(255,255,255,.42)}
 .pill{background:rgba(255,255,255,.2);border-radius:99px;padding:2px 7px;font-size:11.5px;font-weight:800;white-space:nowrap}
 #happyRow{display:flex;align-items:center;gap:6px;grid-area:happy;min-width:0}
 #happyFace{font-size:17px;line-height:1}
@@ -60,14 +61,24 @@ button{font-family:inherit;cursor:pointer;border:none;min-height:36px}
 /* CENA 3D / overlay */
 #stage{position:relative;flex:1;min-height:0;display:none}
 #stage.on{display:block}
-#objective{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:15;background:rgba(255,255,255,.95);border:2px solid #ffb703;color:#4a2f00;font-weight:800;font-size:12.5px;padding:7px 13px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100% - 118px);text-align:center;pointer-events:auto}
-#zoomBtns{position:absolute;right:8px;top:54px;z-index:15;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:auto}
-#zoomBtns button,#rotateBtns button{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.94);font-size:21px;font-weight:900;color:#155a8a;box-shadow:0 3px 10px rgba(0,0,0,.28);touch-action:none}
-#zoomBtns button:active,#rotateBtns button:active{background:#ffe9a3}
-#zoomLabel,#compassLabel{background:rgba(15,61,92,.85);color:#fff;font-size:10.5px;font-weight:900;border-radius:99px;padding:3px 8px;min-width:46px;text-align:center}
-#rotateBtns{position:absolute;left:8px;bottom:10px;z-index:15;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:auto}
-#rotateBtns .row{display:flex;gap:6px}
-#versionGame{position:absolute;right:10px;bottom:8px;z-index:12;color:rgba(255,255,255,.95);font-size:11px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.55);pointer-events:none}
+#hammerBtns{position:absolute;left:8px;top:10px;z-index:16;display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:auto}
+#hammerBtns button{position:relative;width:54px;height:54px;border-radius:17px;background:rgba(255,255,255,.96);font-size:27px;box-shadow:0 3px 10px rgba(0,0,0,.3);touch-action:none}
+#hammerBtns button:active{transform:scale(.94)}
+#hammerBtn.sel{background:#ffb703;outline:3px solid #fff;box-shadow:0 0 0 3px #e8a013,0 5px 14px rgba(0,0,0,.35)}
+#hammerBtn.empty{opacity:.55;filter:grayscale(.6)}
+#hammerBadge{position:absolute;right:-6px;top:-7px;background:#e63946;color:#fff;font-size:13px;font-weight:900;min-width:24px;height:24px;line-height:24px;border-radius:99px;padding:0 5px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#hammerBtn.pulse{background:#ffe9a3;box-shadow:0 0 0 4px rgba(255,183,3,.8),0 3px 10px rgba(0,0,0,.3)}
+#hammerPill{background:#ffb703;color:#4a2f00}
+.achRow{display:flex;gap:11px;align-items:center;background:#f2f8ee;border:2px solid #dcead8;border-radius:16px;padding:10px 12px;margin-bottom:8px;text-align:left}
+.achRow.done{background:#fff8e1;border-color:#ffb703}
+.achRow .aIco{font-size:28px;flex:none;width:38px;text-align:center}
+.achRow b{display:block;font-size:14.5px}
+.achRow small{display:block;color:#4c6b53;font-weight:600;font-size:12.5px;line-height:1.35}
+.achRow .aRew{margin-left:auto;flex:none;font-weight:900;background:#ffb703;color:#4a2f00;border-radius:99px;padding:5px 10px;font-size:13px;white-space:nowrap}
+.achRow:not(.done) .aRew{background:#dcead8;color:#2c5236}
+.selBtns button.hammerBtn2{background:#ffb703;color:#4a2f00;font-size:15px}
+#achModal .card{display:flex;flex-direction:column}#achList{overflow-y:auto;min-height:0;padding-right:2px}
+#versionGame{position:absolute;left:10px;bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:12;color:rgba(255,255,255,.95);font-size:11px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.55);pointer-events:none}
 #toast{position:absolute;left:50%;bottom:16px;transform:translate(-50%,20px);z-index:40;background:#14532d;color:#fff;font-weight:800;font-size:14px;padding:11px 18px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s;max-width:92%;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #bubbles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:14}
@@ -82,13 +93,47 @@ button{font-family:inherit;cursor:pointer;border:none;min-height:36px}
 .selBtns button{flex:1;min-width:104px;padding:11px 8px;border-radius:14px;font-weight:900;font-size:13.5px;background:#e7f2e7;color:#17351f}
 .selBtns button.up{background:#ffb703;color:#4a2f00}
 .selBtns button.danger{background:#ffe3de;color:#a52a1a}
-/* LOJA / CONSTRUIR */
-#shop{display:none;background:#f2f8ee;border-top:3px solid #2e7d43;z-index:20;padding:7px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));pointer-events:auto}
-#shop.on{display:block}
-#cats{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:7px}
-.cat{min-width:0;padding:9px 2px;border-radius:12px;background:#dcead8;font-weight:900;font-size:12.5px;color:#2c5236;white-space:nowrap;overflow:hidden}
+/* VISITA a amigo: só ver, sem mexer */
+body.visiting #shopBtn,body.visiting #hammerBtns{display:none}
+#visitBar{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:18;display:none;align-items:center;gap:9px;background:rgba(20,50,35,.94);color:#fff;font-weight:900;font-size:13px;padding:7px 8px 7px 14px;border-radius:99px;box-shadow:0 5px 16px rgba(0,0,0,.35);max-width:calc(100% - 16px);pointer-events:auto;white-space:nowrap}
+#visitBar.on{display:flex}
+#visitBar span{overflow:hidden;text-overflow:ellipsis}
+#backHomeBtn{background:#ffb703;color:#4a2f00;font-weight:900;font-size:13px;padding:9px 13px;border-radius:99px;white-space:nowrap}
+/* CONFIRMAR colocação: prévia + X cancela + ✓ verde coloca */
+#placeBar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:34;display:none;align-items:center;justify-content:space-between;gap:10px;background:rgba(20,50,35,.94);border-radius:99px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);width:min(92vw,350px);pointer-events:auto}
+#placeBar.on{display:flex}
+#placeLabel{color:#fff;font-weight:900;font-size:13px;text-align:center;line-height:1.25;flex:1;min-width:0}
+#placeCancel,#placeOk{width:56px;height:56px;flex:none;border-radius:50%;border:3px solid #fff;font-size:27px;font-weight:900;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.35);touch-action:none}
+#placeCancel{background:#e63946}
+#placeOk{background:#2fb457}
+#placeCancel:active,#placeOk:active{transform:scale(.93)}
+#placeOk:disabled{opacity:.32;filter:grayscale(.7)}
+/* PERFIL / AMIGOS */
+.profId{font-size:24px;font-weight:900;color:#14532d;background:#e7f2e7;border:2px dashed #7fb069;border-radius:16px;padding:10px;text-align:center;margin:4px 0 10px;word-break:break-all}
+.card textarea{width:100%;font-size:12px;font-weight:700;padding:11px;border:3px solid #bcd8bc;border-radius:16px;outline:none;color:#17351f;resize:none;word-break:break-all;background:#f7fbf4}
+.friendRow{display:flex;gap:10px;align-items:center;background:#f2f8ee;border:2px solid #dcead8;border-radius:16px;padding:10px 12px;margin-bottom:8px;text-align:left}
+.friendRow .fIco{font-size:28px;flex:none}
+.friendRow b{display:block;font-size:14.5px}
+.friendRow small{display:block;color:#4c6b53;font-weight:700;font-size:12px;line-height:1.4}
+.friendBtns{margin-left:auto;flex:none;display:flex;flex-direction:column;gap:6px}
+.friendBtns button{font-weight:900;border-radius:99px;padding:9px 14px;font-size:13px;background:#2e7d43;color:#fff}
+.friendBtns button.del{background:#ffe3de;color:#a52a1a;padding:6px 12px;font-size:11.5px}
+#friendList{min-height:0}
+#profileModal .card{display:flex;flex-direction:column}
+/* LOJA / CONSTRUIR: só aparece apertando o botão Loja no cantinho */
+#shopBtn{pointer-events:auto;position:absolute;right:10px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:16;background:#ffb703;color:#4a2f00;font-size:19px;font-weight:900;padding:14px 22px;border-radius:99px;border:3px solid #fff;box-shadow:0 5px 16px rgba(0,0,0,.35);touch-action:none}
+#shopBtn:active{transform:scale(.95)}
+#shop{display:none;position:fixed;left:8px;right:8px;bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:35;max-width:760px;margin:0 auto;background:#f2f8ee;border:3px solid #2e7d43;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.45);padding:10px;pointer-events:auto}
+#shop.open{display:block;animation:shopUp .22s ease}
+@keyframes shopUp{from{transform:translateY(26px);opacity:0}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){#shop.open{animation:none}}
+#shopHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding:0 2px}
+#shopHead span{font-size:19px;font-weight:900;color:#17351f}
+#shopClose{width:38px;height:38px;border-radius:12px;background:#dcead8;font-size:16px;font-weight:900;color:#2c5236}
+#cats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.cat{min-width:0;padding:11px 2px;border-radius:13px;background:#dcead8;font-weight:900;font-size:13.5px;color:#2c5236;white-space:nowrap;overflow:hidden}
 .cat.sel{background:#2e7d43;color:#fff}
-#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:7px;max-height:150px;overflow-y:auto;padding-right:2px}
+#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px;max-height:min(42dvh,340px);overflow-y:auto;padding-right:2px}
 .item{background:#fff;border:2.5px solid #dcead8;border-radius:16px;padding:9px 5px 8px;text-align:center;color:#17351f}
 .item .emo{font-size:34px;line-height:1.12;display:block}
 .item b{display:block;font-size:12.5px;line-height:1.15;margin:2px 0}
@@ -112,8 +157,8 @@ button{font-family:inherit;cursor:pointer;border:none;min-height:36px}
 .seg button.sel{background:#2e7d43;color:#fff}
 .setLabel{font-weight:900;font-size:14px}
 .helpList{margin:0 0 6px;padding-left:19px;color:#37543f;font-weight:600;font-size:13.5px;line-height:1.7}
-@media(min-width:760px){#items{max-height:132px}#cityName{font-size:19px}.cat{font-size:14px}}
-@media(max-width:460px){#cityName{font-size:12.5px}.pill{padding:2px 5px;font-size:10.5px}.cat{font-size:9.5px;padding:9px 0;letter-spacing:-.02em}#happyTxt{font-size:10.5px}#needs{gap:8px;font-size:10.5px}#objective{max-width:calc(100% - 74px);font-size:11.5px}#version{bottom:auto;top:calc(10px + env(safe-area-inset-top));right:12px;background:rgba(15,61,92,.55);padding:3px 9px;border-radius:99px}}
+@media(min-width:760px){#cats{grid-template-columns:repeat(6,1fr)}#items{max-height:300px}#cityName{font-size:19px}.cat{font-size:14px}}
+@media(max-width:460px){#cityName{font-size:12.5px}.pill{padding:2px 5px;font-size:10.5px}.cat{font-size:12.5px}#happyTxt{font-size:10.5px}#needs{gap:8px;font-size:10.5px}#version{bottom:auto;top:calc(10px + env(safe-area-inset-top));right:12px;background:rgba(15,61,92,.55);padding:3px 9px;border-radius:99px}}
 </style>
 </head>
 <body>
@@ -121,7 +166,7 @@ button{font-family:inherit;cursor:pointer;border:none;min-height:36px}
 <div id="errBox"></div>
 <div id="app">
   <div id="hud">
-    <div id="cityInfo"><div id="cityLine"><span id="cityName">Cidade</span><span class="pill" id="lvlPill">⭐ Nv 1</span><span class="pill" id="popPill">👥 0</span><span class="pill" id="moneyPill">💰 0</span></div></div>
+    <div id="cityInfo"><div id="cityLine"><button id="cityName" aria-label="Abrir o perfil: seu ID, amigos e visitar a cidade deles">👤 Cidade</button><span class="pill" id="lvlPill">⭐ Nv 1</span><span class="pill" id="popPill">👥 0</span><span class="pill" id="moneyPill">💰 0</span><span class="pill" id="hammerPill">🔨3</span></div></div>
     <div id="happyRow"><span id="happyFace">😐</span><div id="happyBar"><div id="happyFill"></div></div><span id="happyTxt">Felicidade 70%</span></div>
     <div id="actions">
       <button class="iconBtn" id="helpBtn" aria-label="Como jogar">❓</button>
@@ -133,21 +178,18 @@ button{font-family:inherit;cursor:pointer;border:none;min-height:36px}
   <div id="needs"></div>
   <div id="stage">
     <div id="bubbles"></div>
-    <button id="objective"></button>
-    <div id="zoomBtns">
-      <button id="zoomIn" aria-label="Dar zoom, ver de perto">＋</button>
-      <div id="zoomLabel">100%</div>
-      <button id="zoomOut" aria-label="Tirar o zoom, ver do alto">－</button>
-      <button id="zoomFit" aria-label="Ver a cidade inteira do alto" style="font-size:19px">🏙️</button>
+    <div id="hammerBtns">
+      <button id="hammerBtn" aria-label="Martelo: toque numa construção em andamento pra finalizar na hora">🔨<span id="hammerBadge">3</span></button>
+      <button id="achBtn" aria-label="Conquistas que dão martelo de prêmio" style="width:46px;height:46px;font-size:22px;border-radius:14px">🏆</button>
     </div>
-    <div id="rotateBtns">
-      <div id="compassLabel" aria-hidden="true">🧭 40°</div>
-      <div class="row">
-        <button id="rotateLeftBtn" aria-label="Girar a câmera pra esquerda, segure pra girar 360 graus">⟲</button>
-        <button id="rotateBtn" aria-label="Girar a câmera pra direita, segure pra girar 360 graus">⟳</button>
-      </div>
+    <div id="visitBar"><span id="visitTxt">👀 Visitando</span><button id="backHomeBtn">⬅️ Minha cidade</button></div>
+    <div id="placeBar" role="group" aria-label="Confirmar colocação">
+      <button id="placeCancel" aria-label="Cancelar, não colocar">✕</button>
+      <div id="placeLabel">Toque no mapa pra ver a prévia</div>
+      <button id="placeOk" aria-label="Confirmar e colocar aqui" disabled>✓</button>
     </div>
-    <div id="versionGame">Versão V4.beta</div>
+    <button id="shopBtn" aria-label="Abrir a loja pra construir" aria-expanded="false">🛒 Loja</button>
+    <div id="versionGame">Versão V6.beta</div>
     <div id="selPanel">
       <button id="selClose" aria-label="Fechar">✕</button>
       <h3 id="selTitle"></h3><p id="selDesc"></p>
@@ -155,7 +197,8 @@ button{font-family:inherit;cursor:pointer;border:none;min-height:36px}
     </div>
     <div id="toast"></div>
   </div>
-  <div id="shop">
+  <div id="shop" role="dialog" aria-label="Loja de construção">
+    <div id="shopHead"><span>🛒 Loja</span><button id="shopClose" aria-label="Fechar a loja">✕</button></div>
     <div id="cats"></div>
     <div id="items"></div>
     <div id="toolInfo"></div>
@@ -169,7 +212,7 @@ button{font-family:inherit;cursor:pointer;border:none;min-height:36px}
     <button class="menuBtn" id="saveMenuBtn">💾 Salvar<small id="saveInfo">Nenhuma cidade salva ainda</small></button>
     <button class="menuBtn" id="cfgBtn">⚙️ Configuração</button>
   </div>
-  <div id="version">Versão V4.beta</div>
+  <div id="version">Versão V6.beta</div>
 </div>
 
 <div class="modal" id="nameModal"><div class="card">
@@ -204,15 +247,42 @@ button{font-family:inherit;cursor:pointer;border:none;min-height:36px}
   <ul class="helpList">
     <li>Construir é <b>de graça</b>! Só leva <b>tempo</b>: rua 0s, casa 10s, prédio 50s, coisas maiores demoram mais.</li>
     <li>Você começa num <b>quadrado</b>. As <b>casas dão dinheiro 💰</b> a cada 5 segundos — toque numa <b>área trancada 🔒</b> do lado pra comprar a expansão e aumentar a cidade!</li>
-    <li>Escolha embaixo e toque no campo pra montar. <b>Arraste</b> pra fazer ruas do seu jeito. O mapa é <b>bem grande</b>!</li>
-    <li><b>Zoom:</b> aperte a tela com 2 dedos pra aproximar e ver a casinha construindo de pertinho, ou afaste pra ver a cidade inteira do alto. Também tem os botões ＋ － e 🏙️.</li>
-    <li><b>Girar 360°:</b> gire <b>dois dedos</b> na tela, ou <b>segure</b> os botões ⟲ ⟳, pra ver a cidade de todos os lados. Toque neles pra girar um pouquinho. Com a mão ✋ você arrasta o mapa.</li>
+    <li>Toque em <b>🛒 Loja</b> no cantinho, escolha separadinho o que quer e toque no campo: aparece só a <b>prévia</b>. Aperte o <b>✓ verde</b> pra colocar de verdade, ou o <b>✕</b> pra cancelar. Rua e decoração dá pra marcar vários lugares e confirmar tudo de uma vez! <b>Arrastar o dedo só move a câmera</b>, não coloca nada.</li>
+    <li><b>Amigos 👤:</b> toque no nome da sua cidade lá em cima pra abrir o <b>Perfil</b>. Lá tem seu <b>ID</b> (tipo #Thiag123) e um <b>código pra compartilhar</b>: manda pro amigo, ele cola no perfil dele e visita sua cidade. Colando o código dele, você visita a cidade dele — só pra ver a evolução, sem mexer. Não é online: cada código novo mostra a cidade do jeito que ela tá naquele momento.</li>
+    <li><b>Zoom:</b> aperte a tela com 2 dedos pra aproximar e ver a casinha construindo de pertinho, ou afaste pra ver a cidade inteira do alto.</li>
+    <li><b>Girar 360°:</b> gire <b>dois dedos</b> na tela pra ver a cidade de todos os lados. Com a mão ✋ você arrasta o mapa.</li>
     <li>Os <b>cidadãos andam pelas calçadas</b> e os <b>carros passam nas ruas</b> sozinhos. 🚶🚗</li>
     <li>Casa → casa grande → apartamento → prédio alto: toque na casa e aperte <b>Melhorar</b>.</li>
     <li>A cidade só tem duas estações: <b>estação de luz ⚡</b> (as casas precisam de luz!) e <b>estação de água 💧</b>, mais a praça 🌳 — senão os cidadãos reclamam!</li>
     <li>As ruas já vêm com <b>postes acesos 💡</b> iluminando a calçada.</li>
+    <li><b>Martelo 🔨:</b> toque no martelo na tela (ou na loja, em Ferramentas) e depois toque numa <b>construção em andamento</b> — ela fica <b>pronta na hora</b>, sem esperar! Também dá pra tocar na obra e apertar <b>Finalizar agora</b>.</li>
+    <li><b>Conquistas 🏆:</b> complete conquistas (primeira casa, prefeitura, 30 cidadãos...) pra ganhar <b>martelos de prêmio</b>. Toque no troféu pra ver todas. Você já começa com <b>3 martelos</b>!</li>
   </ul>
   <button class="bigBtn" data-close="helpModal">Entendi, bora construir!</button>
+</div></div>
+
+<div class="modal" id="achModal"><div class="card">
+  <h2>🏆 Conquistas</h2>
+  <p id="achDesc">Complete conquistas pra ganhar martelos 🔨 e finalizar qualquer construção na hora!</p>
+  <div id="achList"></div>
+  <button class="bigBtn" data-close="achModal">Bora construir!</button>
+</div></div>
+
+<div class="modal" id="profileModal"><div class="card">
+  <h2>👤 Perfil</h2>
+  <p id="profCity" style="margin-bottom:2px"></p>
+  <div class="profId" id="profId">#Cidade123</div>
+  <div class="setLabel">Meu código pra compartilhar</div>
+  <p style="margin:4px 0 8px">Manda esse código pro amigo (no WhatsApp). Ele cola no Perfil dele e <b>visita sua cidade</b> — só ver, sem mexer. Sua cidade cresceu? Copia de novo pra ele atualizar!</p>
+  <textarea id="myCode" rows="2" readonly aria-label="Meu código de amigo pra compartilhar"></textarea>
+  <button class="bigBtn" id="copyCodeBtn">📋 Copiar meu código</button>
+  <div class="setLabel" style="margin-top:16px">Adicionar amigo</div>
+  <p style="margin:4px 0 8px">Cola o código que seu amigo mandou — o ID dele (tipo #Thiag123) vem dentro dele.</p>
+  <input type="text" id="friendCodeInput" placeholder="Cola o código do amigo aqui" autocomplete="off">
+  <button class="bigBtn" id="addFriendBtn">➕ Adicionar amigo</button>
+  <div class="setLabel" style="margin:16px 0 8px">Meus amigos</div>
+  <div id="friendList"></div>
+  <button class="ghostBtn" data-close="profileModal">Voltar pra cidade</button>
 </div></div>
 
 <div id="intro">
@@ -225,10 +295,12 @@ button{font-family:inherit;cursor:pointer;border:none;min-height:36px}
 "use strict";
 window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Ops, deu um erro: "+(e.message||"desconhecido")}});
 const $=id=>document.getElementById(id);
-const GW=36,GH=36,TILE=10,CHUNK=6,SAVE_KEY="jogo-de-cidade-prefeito-save",CFG_KEY="jogo-de-cidade-prefeito-cfg";
+const GW=36,GH=36,TILE=10,CHUNK=6,SAVE_KEY="jogo-de-cidade-prefeito-save",CFG_KEY="jogo-de-cidade-prefeito-cfg",FRIENDS_KEY="jogo-de-cidade-prefeito-amigos";
+/* ordem fixa dos tipos dentro do código de amigo (não reordenar; tipo novo entra no fim) */
+const CODE_TYPES=["road","avenue","house1","house2","apt","tower","prefeitura","shop","market","school","hospital","office","hotel","farm","solar","water","plaza","police","fire","tree","flowers","lamp","bench","fountain","playground","pool","statue","hand","bulldoze","hammer"];
 /* Tudo grátis: só TEMPO de construção (segundos) */
 const ITEMS={
- road:{cat:"ruas",name:"Rua",emo:"🛣️",time:0,xp:2,desc:"Arraste no mapa pra desenhar as ruas. Pronta na hora!"},
+ road:{cat:"ruas",name:"Rua",emo:"🛣️",time:0,xp:2,desc:"Toque nos lugares pra marcar a prévia e aperte ✓ pra colocar. Pronta na hora!"},
  avenue:{cat:"ruas",name:"Avenida",emo:"🌆",time:0,xp:3,desc:"Avenida larga com canteiro e árvores. Pronta na hora!"},
  house1:{cat:"casas",name:"Casa",emo:"🏠",time:10,pop:6,rent:10,xp:10,desc:"Casa bonita pra 6 cidadãos. Dá dinheiro a cada 5 segundos!"},
  house2:{cat:"casas",name:"Casa grande",emo:"🏡",time:30,pop:12,rent:20,xp:20,desc:"Casa grande com garagem pra 12 cidadãos. Dá mais dinheiro!"},
@@ -247,7 +319,7 @@ const ITEMS={
  plaza:{cat:"servicos",name:"Praça",emo:"🌳",time:30,xp:28,w2:2,h2:2,radius:8,desc:"Praça grande com fonte pros cidadãos ficarem felizes."},
  police:{cat:"servicos",name:"Delegacia",emo:"🚓",time:60,xp:34,desc:"Polícia cuidando da cidade: todo mundo tranquilo."},
  fire:{cat:"servicos",name:"Bombeiros",emo:"🚒",time:60,xp:34,desc:"Corpo de bombeiros pronto pra qualquer emergência."},
- tree:{cat:"decor",name:"Árvore",emo:"🌲",time:3,xp:3,desc:"Árvore grande e verdinha. Arraste pra plantar várias!"},
+ tree:{cat:"decor",name:"Árvore",emo:"🌲",time:3,xp:3,desc:"Árvore grande e verdinha. Marca vários lugares e confirma no ✓!"},
  flowers:{cat:"decor",name:"Flores",emo:"🌸",time:2,xp:2,desc:"Canteiro de flores coloridas."},
  lamp:{cat:"decor",name:"Poste",emo:"💡",time:5,xp:4,desc:"Poste de luz aceso pra iluminar qualquer lugar. As ruas já têm postes sozinhas!"},
  bench:{cat:"decor",name:"Banco",emo:"🪑",time:3,xp:3,desc:"Banco pra descansar e conversar."},
@@ -256,7 +328,8 @@ const ITEMS={
  pool:{cat:"decor",name:"Piscina",emo:"🏊",time:35,xp:18,desc:"Piscina azulzinha pra refrescar."},
  statue:{cat:"decor",name:"Estátua",emo:"🗽",time:30,xp:16,desc:"Estátua do prefeito, claro!"},
  hand:{cat:"ferramentas",name:"Mão / olhar",emo:"✋",time:0,desc:"Arraste pra mover o mapa. Aperte com 2 dedos pra dar zoom!"},
- bulldoze:{cat:"ferramentas",name:"Demolir",emo:"🚜",time:0,desc:"Toque numa construção pra demolir e liberar o terreno."}
+ bulldoze:{cat:"ferramentas",name:"Demolir",emo:"🚜",time:0,desc:"Toque numa construção pra demolir e liberar o terreno."},
+ hammer:{cat:"ferramentas",name:"Martelo",emo:"🔨",time:0,desc:"Toque numa construção em andamento pra finalizar na hora, sem esperar! Ganhe mais martelos nas conquistas 🏆."}
 };
 const CATS=[["casas","🏠 Casas"],["predios","🏢 Prédios"],["ruas","🛣️ Ruas"],["servicos","💡 Serviços"],["decor","🌳 Decor"],["ferramentas","🛠️ Tools"]];
 const UPGRADES={
@@ -269,7 +342,7 @@ const UPGRADES={
  plaza:{to:"plaza",time:45,label:"Praça mais linda 🌳"}
 };
 const MISSIONS=[
- {txt:"🛣️ Faça uma rua (arraste no mapa)",tool:"road",test:st=>st.roads>=4},
+ {txt:"🛣️ Faça uma rua (toque no mapa e confirme no ✓)",tool:"road",test:st=>st.roads>=4},
  {txt:"🏠 Construa uma casa perto da rua (10s)",tool:"house1",test:st=>st.houses>=1},
  {txt:"⚡ Construa a estação de luz — as casas precisam de luz!",tool:"solar",test:st=>st.powerCap>0},
  {txt:"💧 Construa a estação de água",tool:"water",test:st=>st.waterCap>0},
@@ -281,10 +354,30 @@ const MISSIONS=[
  {txt:"🗺️ Compre uma expansão de área com o dinheiro das casas",tool:"hand",test:st=>st.expansions>=1},
  {txt:"🌇 Chegue a 100 cidadãos. Cidade grande!",tool:"tower",test:st=>st.pop>=100}
 ];
+/* CONQUISTAS: cada uma dá martelo de prêmio pra finalizar obra na hora */
+const ACHIEVEMENTS=[
+ {id:"rua",ico:"🛣️",name:"Primeira rua",desc:"Faça 4 pedaços de rua",reward:1,test:(st,c)=>st.roads>=4},
+ {id:"casa",ico:"🏠",name:"Primeira casa",desc:"Construa a primeira casa",reward:1,test:(st,c)=>st.houses>=1},
+ {id:"luz",ico:"⚡",name:"Cidade iluminada",desc:"Construa a estação de luz",reward:1,test:(st,c)=>st.powerCap>0},
+ {id:"agua",ico:"💧",name:"Água pra todo mundo",desc:"Construa a estação de água",reward:1,test:(st,c)=>st.waterCap>0},
+ {id:"praca",ico:"🌳",name:"Praça da cidade",desc:"Construa uma praça",reward:1,test:(st,c)=>st.plazas>=1},
+ {id:"prefeitura",ico:"🏛️",name:"Prefeitura pronta!",desc:"Construa a prefeitura — cidade sem prefeitura não existe",reward:2,test:(st,c)=>st.prefeitura>=1},
+ {id:"cid30",ico:"👥",name:"30 cidadãos",desc:"Chegue a 30 cidadãos morando na cidade",reward:2,test:(st,c)=>st.pop>=30},
+ {id:"cid100",ico:"🌇",name:"Cidade grande: 100 cidadãos",desc:"Chegue a 100 cidadãos morando na cidade",reward:3,test:(st,c)=>st.pop>=100},
+ {id:"feliz",ico:"😄",name:"Povo feliz",desc:"Deixe a felicidade acima de 80%",reward:2,test:(st,c)=>st.pop>0&&st.happy>=80},
+ {id:"expansao",ico:"🗺️",name:"Cidade crescendo",desc:"Compre a primeira expansão de área",reward:2,test:(st,c)=>st.expansions>=1},
+ {id:"dezcasas",ico:"🏘️",name:"Bairro cheio",desc:"Tenha 10 casas prontas",reward:2,test:(st,c)=>st.houses>=10},
+ {id:"trabalho",ico:"💼",name:"Cidade que trabalha",desc:"Tenha 3 prédios de trabalho (loja, escola, mercado...)",reward:1,test:(st,c)=>st.commerce>=3},
+ {id:"decor",ico:"🌸",name:"Cidade bonita",desc:"Coloque 10 decorações (flor, poste, banco, fonte...)",reward:1,test:(st,c)=>((c.flowers||0)+(c.lamp||0)+(c.bench||0)+(c.fountain||0)+(c.playground||0)+(c.pool||0)+(c.statue||0))>=10},
+ {id:"torre",ico:"🌇",name:"Primeiro prédio alto",desc:"Construa um prédio alto",reward:2,test:(st,c)=>c.tower>=1},
+ {id:"nivel5",ico:"⭐",name:"Prefeito nível 5",desc:"Chegue ao nível 5 de prefeito",reward:3,test:(st,c)=>S&&S.level>=5}
+];
 let cfg={quality:"medio",sound:1,vib:1};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(CFG_KEY)||"{}"))}catch(e){}
 let S=null,tool="road",cat="ruas",selectedId=null,moveId=null,stats=null,expandChunk=null;
 let hover=null,playing=false,speed=1,vNow=Date.now(),demoMode=true;
+let visiting=null,myState=null,pending=[];
+const PAINTABLE=["road","avenue","tree","flowers","lamp","bench"]; /* dá pra marcar vários lugares na prévia */ /* visiting: amigo sendo visitado (só ver); pending: prévias esperando o ✓ */
 let citizens=[],cars=[],bubbles=[],uid=1,saveTimer=null,bubbleTimer=0,uiTimer=0;
 function seedRand(n){let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function fmtTime(sec){sec=Math.max(0,Math.ceil(sec));return sec>=60?Math.floor(sec/60)+"min"+(sec%60?" "+(sec%60)+"s":""):sec+"s"}
@@ -402,6 +495,7 @@ const sfx={
  level(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.26,"triangle",.11,i*.105));
   tone(1047,.42,"triangle",.07,.55);tone(1319,.42,"sine",.055,.55)},
  mission(){[659,784,988,1319].forEach((f,i)=>tone(f,.22,"triangle",.1,i*.09))},
+ hammerFinish(){hammer(0,.16);hammer(.13,.15);hammer(.26,.17);tone(150,.2,"sine",.11,.26,76);noiseHit(.2,.05,"bandpass",1700,.26,null,2)},
  demolish(){noiseHit(.6,.2,"lowpass",320,0,90);tone(82,.55,"sine",.16,0,38);
   [.12,.24,.38].forEach((d,i)=>noiseHit(.08,.06-i*.014,"bandpass",1100-i*260,d,null,1.6))},
  move(){if(!sfxGate("move",120))return;noiseHit(.28,.05,"bandpass",520,0,1250,1.8);tone(440,.16,"triangle",.045,.05,660)},
@@ -453,10 +547,11 @@ function newState(name){
   used[key]=1;
   buildings.push({id:id++,type:"tree",x:x,y:y,level:1,seed:Math.floor(Math.random()*99999)});
  }
- return{name:name||"Minha Cidade",xp:0,level:1,money:100,expansions:[],buildings:buildings,mission:0,created:Date.now(),vNow:Date.now(),lastReal:Date.now(),v:4};
+ return{name:name||"Minha Cidade",profileId:makeProfileId(name||"Minha Cidade"),xp:0,level:1,money:100,hammers:3,achievements:[],expansions:[],buildings:buildings,mission:0,created:Date.now(),vNow:Date.now(),lastReal:Date.now(),v:5};
 }
 function saveGame(manual){
- if(!S||demoMode)return;S.vNow=vNow;S.lastReal=Date.now();S.v=4;
+ if(visiting){if(manual)toast("👀 Você tá visitando a cidade do amigo — só pra ver, sem mexer nem salvar!");return}
+ if(!S||demoMode)return;S.vNow=vNow;S.lastReal=Date.now();S.v=5;
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}
  if(manual){toast("💾 Cidade salva, prefeito!");sfx.save();buzz(40)}
  refreshSaveInfo();
@@ -473,40 +568,161 @@ function loadSave(){
    }
    if((d.v||1)<4)d.buildings.forEach(b=>{b.x+=CHUNK;b.y+=CHUNK}); /* cidade antiga no quadrado do meio */
    if(d.money==null)d.money=300;
+   if(d.hammers==null)d.hammers=3; /* martelos pra finalizar obra na hora */
+   if(!Array.isArray(d.achievements))d.achievements=[];
    if(!Array.isArray(d.expansions))d.expansions=[];
+   if(!d.profileId)d.profileId=makeProfileId(d.name);
    if((d.v||1)<4){if(d.mission>4&&d.mission<=8)d.mission-=1;else if(d.mission>=9)d.mission+=1} /* missões mudaram */
-   d.v=4;
+   d.v=5;
    return d;
   }}catch(e){}
  return null;
 }
 function refreshSaveInfo(){let d=loadSave();$("saveInfo").textContent=d?("Continuar: "+d.name+" • Nv "+(d.level||1)):"Nenhuma cidade salva ainda"}
 function startGame(state,fresh){
- S=state;demoMode=false;vNow=Math.max(S.vNow||0,Date.now());
+ visiting=null;myState=null;pending=[];document.body.classList.remove("visiting");$("visitBar").classList.remove("on");
+ S=state;demoMode=false;if(!S.profileId)S.profileId=makeProfileId(S.name);vNow=Math.max(S.vNow||0,Date.now());
  uid=1+S.buildings.reduce((m,b)=>Math.max(m,b.id),0);
  citizens.forEach(a=>{if(a.mesh)scene.remove(a.mesh)});cars.forEach(a=>{if(a.mesh)scene.remove(a.mesh)});
  citizens=[];cars=[];bubbles=[];clearBubbles();selectedId=null;expandChunk=null;moveId=null;incomeTimer=5;
- if(S.money==null)S.money=100;if(!Array.isArray(S.expansions))S.expansions=[];speed=1;$("speedBtn").textContent="▶️";
+ if(S.money==null)S.money=100;if(!Array.isArray(S.expansions))S.expansions=[];
+ if(S.hammers==null)S.hammers=3;if(!Array.isArray(S.achievements))S.achievements=[];speed=1;$("speedBtn").textContent="▶️";
  $("menu").classList.add("hide");
- ["hud","needs","stage","shop"].forEach(id=>$(id).classList.add("on"));
+ ["hud","needs","stage"].forEach(id=>$(id).classList.add("on"));closeShop();
  playing=true;resize();
  rebuildAllBuildings();rebuildExpansionVisuals();
  /* câmera perto, prédios GRANDES na tela */
  let cx=GW/2,cy=GH/2;
  if(S.buildings.length){cx=S.buildings.reduce((a,b)=>a+b.x,0)/S.buildings.length+.5;cy=S.buildings.reduce((a,b)=>a+b.y,0)/S.buildings.length+.5}
  cam.tx=(cx-GW/2)*TILE;cam.tz=(cy-GH/2)*TILE;cam.distT=112;cam.azT=.7;cam.tiltT=0;
- setCat("ruas");setTool("road");
+ setCat("ruas");setTool("hand");
  computeStats();updateHUD();finishBuilds();computeStats();updateHUD();updateGhost();
  if(!fresh&&S.lastReal&&stats.income>0){
   let awaySec=Math.min(7200,Math.max(0,(Date.now()-S.lastReal)/1000));
   let earned=Math.floor(awaySec/5)*stats.income;
   if(earned>0){S.money+=earned;updateHUD();setTimeout(()=>toast("💰 Suas casas deram 💰 "+earned+" enquanto você estava fora!",4200),700)}
  }
- if(fresh)toast("👑 Bem-vindo, prefeito de "+S.name+"! Você começa neste quadrado, só com arvorezinhas. Arraste pra fazer a primeira rua — construir é grátis! As casas dão dinheiro pra comprar mais área 🔒. Gire dois dedos pra ver 360°!",7000);
- else toast("🏙️ Bem-vindo de volta a "+S.name+"! Gire dois dedos na tela (ou segure ⟲ ⟳) pra ver a cidade 360°!",4200);
  saveGame(false);
 }
-function toMenu(){if(S&&!demoMode)saveGame(false);playing=false;["hud","needs","stage","shop"].forEach(id=>$(id).classList.remove("on"));$("menu").classList.remove("hide");refreshSaveInfo();cam.distT=168;cam.tx=0;cam.tz=0;cam.tiltT=0}
+function toMenu(){if(visiting){visiting=null;myState=null;pending=[];document.body.classList.remove("visiting");$("visitBar").classList.remove("on")}else if(S&&!demoMode)saveGame(false);playing=false;["hud","needs","stage"].forEach(id=>$(id).classList.remove("on"));closeShop();$("menu").classList.remove("hide");refreshSaveInfo();cam.distT=168;cam.tx=0;cam.tz=0;cam.tiltT=0}
+/* PERFIL / AMIGOS (sem online: o código carrega a cidade pra visitar) */
+function makeProfileId(name){
+ let base=String(name||"Cidade").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]/g,"");
+ if(!base)base="Cidade";
+ base=base.charAt(0).toUpperCase()+base.slice(1,13);
+ return "#"+base+(100+Math.floor(Math.random()*900));
+}
+function escHtml(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function myCityState(){return visiting&&myState?myState:S}
+function cityCode(state){
+ let payload={v:1,id:state.profileId||makeProfileId(state.name),n:state.name,l:state.level||1,x:state.xp||0,
+  e:(state.expansions||[]).slice(),
+  b:state.buildings.filter(b=>CODE_TYPES.includes(b.type)&&!["hand","bulldoze","hammer"].includes(b.type))
+    .map(b=>[CODE_TYPES.indexOf(b.type),b.x,b.y,b.level||1,(b.seed||0)%1000]),
+  t:Date.now()};
+ let json=JSON.stringify(payload);
+ return "CIDADE1-"+btoa(unescape(encodeURIComponent(json))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function decodeCityCode(raw){
+ let txt=String(raw||"").replace(/\s+/g,"");
+ let m=txt.match(/CIDADE1-([A-Za-z0-9\-_]+)/);
+ if(!m)return null;
+ try{
+  let b64=m[1].replace(/-/g,"+").replace(/_/g,"/");
+  while(b64.length%4)b64+="=";
+  let d=JSON.parse(decodeURIComponent(escape(atob(b64))));
+  if(!d||typeof d.n!=="string"||!Array.isArray(d.b))return null;
+  d.id=typeof d.id==="string"&&d.id?d.id:makeProfileId(d.n);
+  d.l=Math.max(1,Math.min(99,+d.l||1));
+  d.e=Array.isArray(d.e)?d.e.filter(k=>typeof k==="string"&&/^[0-5],[0-5]$/.test(k)):[];
+  d.b=d.b.filter(a=>Array.isArray(a)&&CODE_TYPES[a[0]]&&!["hand","bulldoze","hammer"].includes(CODE_TYPES[a[0]])&&a[1]>=0&&a[1]<GW&&a[2]>=0&&a[2]<GH).slice(0,1400);
+  return d;
+ }catch(e){return null}
+}
+function friendSummary(d){
+ let pop=0,houses=0;
+ for(let a of d.b){let t=CODE_TYPES[a[0]];if(isHouse(t)){houses++;pop+=ITEMS[t].pop||0}}
+ return{pop:pop,houses:houses,buildings:d.b.length};
+}
+function loadFriends(){
+ try{let f=JSON.parse(localStorage.getItem(FRIENDS_KEY)||"[]");return Array.isArray(f)?f.filter(x=>x&&x.id&&x.data):[]}catch(e){return[]}
+}
+function saveFriends(list){try{localStorage.setItem(FRIENDS_KEY,JSON.stringify(list))}catch(e){}}
+function renderProfile(){
+ let mine=myCityState();
+ if(mine&&!mine.profileId)mine.profileId=makeProfileId(mine.name);
+ $("profCity").innerHTML=mine?("🏙️ <b>"+escHtml(mine.name)+"</b> • ⭐ Nv "+(mine.level||1)):"";
+ $("profId").textContent=mine?mine.profileId:"#Cidade123";
+ $("myCode").value=mine?cityCode(mine):"";
+ let friends=loadFriends();
+ $("friendList").innerHTML=friends.length?friends.map(f=>{
+  let sum=friendSummary(f.data);
+  return '<div class="friendRow"><div class="fIco">🏙️</div><div><b>'+escHtml(f.data.n)+'</b><small>'+escHtml(f.id)+' • ⭐ Nv '+f.data.l+' • 👥 '+sum.pop+' cidadãos<br>🏠 '+sum.houses+' casas • 🏗️ '+sum.buildings+' construções</small></div>'+
+   '<div class="friendBtns"><button data-visit="'+escHtml(f.id)+'">👀 Visitar</button><button class="del" data-delfriend="'+escHtml(f.id)+'">Remover</button></div></div>';
+ }).join(""):'<p style="margin:0">Nenhum amigo ainda. Cola o código de um amigo aqui em cima pra adicionar e visitar a cidade dele! 🏙️</p>';
+ document.querySelectorAll("[data-visit]").forEach(b=>b.onclick=()=>{
+  let f=loadFriends().find(x=>x.id===b.dataset.visit);if(f)visitFriend(f);
+ });
+ document.querySelectorAll("[data-delfriend]").forEach(b=>b.onclick=()=>{
+  saveFriends(loadFriends().filter(x=>x.id!==b.dataset.delfriend));sfx.tap();renderProfile();toast("Amigo removido.");
+ });
+}
+function openProfile(){sfx.tap();closeShop();renderProfile();openModal("profileModal")}
+function addFriendFromCode(){
+ let raw=$("friendCodeInput").value.trim();
+ if(!raw){sfx.err();toast("Cola o código do seu amigo primeiro! 📋");return}
+ let d=decodeCityCode(raw);
+ if(!d){sfx.err();toast("Esse código não deu certo 😕 Confere se colou o código inteiro que seu amigo mandou (começa com CIDADE1-). O ID sozinho, tipo #Thiag123, não carrega a cidade.",5200);return}
+ let mine=myCityState();
+ if(mine&&d.id===mine.profileId){sfx.err();toast("Esse é o seu próprio código, prefeito! 😄 Manda ele pro seu amigo.");return}
+ let friends=loadFriends(),i=friends.findIndex(x=>x.id===d.id),updated=i>=0;
+ let entry={id:d.id,data:d,added:updated?friends[i].added:Date.now()};
+ if(updated)friends[i]=entry;else friends.push(entry);
+ saveFriends(friends);
+ $("friendCodeInput").value="";
+ sfx.level();buzz([50,40,60]);renderProfile();
+ toast(updated?("🔄 Cidade de "+d.n+" ("+d.id+") atualizada! Aperta 👀 Visitar pra ver a evolução."):("🎉 Amigo adicionado: "+d.n+" ("+d.id+")! Aperta 👀 Visitar pra ver a cidade dele."),5200);
+}
+function stateFromFriend(f){
+ let d=f.data,id=1;
+ return{name:d.n,profileId:d.id,xp:d.x||0,level:d.l||1,money:0,hammers:0,achievements:[],expansions:d.e.slice(),
+  buildings:d.b.map(a=>({id:id++,type:CODE_TYPES[a[0]],x:a[1],y:a[2],level:a[3]||1,seed:a[4]||id*37})),
+  mission:999,created:d.t||Date.now(),vNow:Date.now(),lastReal:Date.now(),v:5};
+}
+function resetAgents(){
+ citizens.forEach(a=>{if(a.mesh)scene.remove(a.mesh)});cars.forEach(a=>{if(a.mesh)scene.remove(a.mesh)});
+ citizens=[];cars=[];bubbles=[];clearBubbles();selectedId=null;expandChunk=null;moveId=null;pending=[];
+}
+function centerCameraOnCity(dist){
+ let cx=GW/2,cy=GH/2;
+ if(S.buildings.length){cx=S.buildings.reduce((a,b)=>a+b.x,0)/S.buildings.length+.5;cy=S.buildings.reduce((a,b)=>a+b.y,0)/S.buildings.length+.5}
+ cam.tx=(cx-GW/2)*TILE;cam.tz=(cy-GH/2)*TILE;cam.distT=dist||150;clampCam();
+}
+function visitFriend(f){
+ closeModal("profileModal");closeShop();closeSel();
+ if(!visiting){saveGame(false);myState=S}
+ visiting=f;S=stateFromFriend(f);demoMode=true;tool="hand";
+ document.body.classList.add("visiting");
+ resetAgents();
+ uid=1+S.buildings.reduce((m,b)=>Math.max(m,b.id),0);
+ rebuildAllBuildings();rebuildExpansionVisuals();rebuildGhost();
+ computeStats();updateHUD();updatePlaceBar();centerCameraOnCity(165);
+ $("visitTxt").textContent="👀 "+f.data.n+" "+f.id;
+ $("visitBar").classList.add("on");
+ sfx.level();buzz(40);
+ toast("👀 Cidade de "+f.data.n+" ("+f.id+") — só pra ver a evolução, sem mexer! Arrasta pra olhar e gira dois dedos pra ver 360°.",5200);
+}
+function backHome(){
+ if(!visiting||!myState)return;
+ S=myState;myState=null;visiting=null;demoMode=false;tool="hand";
+ document.body.classList.remove("visiting");$("visitBar").classList.remove("on");
+ resetAgents();
+ uid=1+S.buildings.reduce((m,b)=>Math.max(m,b.id),0);
+ rebuildAllBuildings();rebuildExpansionVisuals();rebuildGhost();
+ computeStats();updateHUD();updatePlaceBar();centerCameraOnCity(130);
+ sfx.select();toast("🏠 De volta à sua cidade, prefeito!");
+ saveGame(false);
+}
 /* REGRAS */
 function occMap(ignoreId){
  let m={};
@@ -619,7 +835,67 @@ function computeStats(){
  stats=st;return st;
 }
 function happyLabel(h){return h>=85?["🤩","Muito felizes!"]:h>=70?["😄","Felizes"]:h>=50?["😐","Mais ou menos"]:h>=30?["😟","Tristes"]:["😡","Revoltados!"]}
-function afterChange(){computeStats();updateHUD();checkMission();queueSave();updateGhost();if(selectedId)showSel(selectedId);else if(expandChunk)showExpand(expandChunk[0],expandChunk[1])}
+function afterChange(){computeStats();updateHUD();checkMission();checkAchievements();updateHUD();queueSave();updateGhost();if(selectedId)showSel(selectedId);else if(expandChunk)showExpand(expandChunk[0],expandChunk[1])}
+/* MARTELO + CONQUISTAS */
+let hammering=false,hammerAchMsg="";
+function achCounts(){let c={};for(let b of S.buildings){if(done(b))c[b.type]=(c[b.type]||0)+1}return c}
+function checkAchievements(){
+ if(!S||demoMode||!stats)return[];
+ if(!Array.isArray(S.achievements))S.achievements=[];
+ let c=achCounts(),newOnes=[];
+ for(let a of ACHIEVEMENTS){
+  if(S.achievements.includes(a.id))continue;
+  let ok=false;try{ok=a.test(stats,c)}catch(e){}
+  if(ok){S.achievements.push(a.id);newOnes.push(a)}
+ }
+ if(newOnes.length){
+  let total=newOnes.reduce((n,a)=>n+a.reward,0);
+  S.hammers=(S.hammers||0)+total;
+  let msg="🏆 Conquista: "+newOnes.map(a=>a.ico+" "+a.name).join(" • ")+"! Ganhou 🔨 x"+total+" (agora tem "+S.hammers+")";
+  if(hammering)hammerAchMsg=msg;
+  else{toast(msg,5200);sfx.level();buzz([60,40,60,40,90]);confetti()}
+  queueSave();renderShop();
+ }
+ return newOnes;
+}
+function useHammer(b){
+ if(!b)return false;
+ if(done(b)||!b.build){sfx.err();toast("Essa já tá pronta! 🔨 Toque numa obra com andaime 🏗️ pra finalizar na hora.");return false}
+ if((S.hammers||0)<=0){sfx.err();toast("Sem martelo! 🏆 Complete conquistas pra ganhar martelo de prêmio.",4200);openAchievements();return false}
+ S.hammers--;
+ let finalName=b.build.to&&ITEMS[b.build.to]?ITEMS[b.build.to].name:itemOf(b).name;
+ b.build.end=vNow;
+ hammering=true;hammerAchMsg="";
+ sfx.hammerFinish();buzz([45,35,70]);
+ let c=tileCenter(b);burst(c.x,modelHeight(b.type)*.75,c.z);
+ finishBuilds();
+ hammering=false;
+ toast("🔨 Martelada! "+finalName+" pronto na hora, sem esperar! Martelos restantes: "+S.hammers+(hammerAchMsg?" • "+hammerAchMsg:""),hammerAchMsg?5600:3400);
+ updateHammerUI();renderShop();queueSave();
+ return true;
+}
+function updateHammerUI(){
+ let n=S&&S.hammers!=null?S.hammers:3;
+ let badge=$("hammerBadge"),btn=$("hammerBtn"),pill=$("hammerPill");
+ if(badge)badge.textContent=n;
+ if(pill)pill.textContent="🔨"+n;
+ if(btn){
+  btn.classList.toggle("sel",tool==="hammer");
+  btn.classList.toggle("empty",n<=0);
+  btn.classList.toggle("pulse",!!(playing&&stats&&stats.building>0&&n>0&&tool!=="hammer"));
+  btn.setAttribute("aria-label","Martelo ("+n+"): toque numa construção em andamento pra finalizar na hora");
+ }
+}
+function renderAchievements(){
+ let got=S&&Array.isArray(S.achievements)?S.achievements:[];
+ let n=S&&S.hammers!=null?S.hammers:3;
+ $("achDesc").innerHTML="Você tem <b>🔨 "+n+" martelo"+(n===1?"":"s")+"</b>. Toque no martelo e depois numa obra pra ela ficar pronta na hora! Conquistas: <b>"+got.length+"/"+ACHIEVEMENTS.length+"</b> feitas.";
+ $("achList").innerHTML=ACHIEVEMENTS.map(a=>{
+  let doneA=got.includes(a.id);
+  return '<div class="achRow'+(doneA?" done":"")+'"><div class="aIco">'+(doneA?"✅":a.ico)+'</div><div><b>'+a.name+'</b><small>'+a.desc+(doneA?" — feita!":"")+'</small></div><div class="aRew">🔨 x'+a.reward+'</div></div>';
+ }).join("");
+}
+function openAchievements(){renderAchievements();openModal("achModal")}
 function checkMission(){
  if(!S||demoMode||S.mission>=MISSIONS.length)return;
  if(MISSIONS[S.mission].test(stats)){S.mission++;gainXP(25);toast("🏆 Missão cumprida, prefeito!",3400);sfx.mission();buzz([50,40,50]);updateHUD();queueSave()}
@@ -627,10 +903,11 @@ function checkMission(){
 /* HUD / LOJA */
 function updateHUD(){
  if(!S||!stats)return;
- $("cityName").textContent="🏙️ "+S.name;
+ $("cityName").textContent="👤 "+S.name;
  $("lvlPill").textContent="⭐ Nv "+S.level;
  $("popPill").textContent="👥 "+stats.pop;
  $("moneyPill").textContent="💰 "+Math.floor(S.money||0);
+ updateHammerUI();
  let[face,label]=happyLabel(stats.happy);
  $("happyFace").textContent=stats.pop?face:"😐";
  $("happyFill").style.width=stats.happy+"%";
@@ -642,10 +919,11 @@ function updateHUD(){
   (stats.building?'<span>🏗️ Construindo: '+stats.building+"</span>":"")+
   '<span class="free">🏠 Casas: +💰'+stats.income+'/5s</span>'+
   (stats.expansions<20?'<span>🗺️ Expansão: 💰'+expansionPrice()+'</span>':'<span class="ok">🗺️ Mapa inteiro seu!</span>');
- let obj=$("objective");
- obj.textContent=S.mission<MISSIONS.length?("🎯 "+MISSIONS[S.mission].txt):"👑 Cidade completa, prefeito! Continue montando do seu jeito.";
- $("zoomLabel").textContent=Math.round(11200/cam.dist)+"%";
 }
+function openShop(){renderCats();renderShop();$("shop").classList.add("open");$("shopBtn").setAttribute("aria-expanded","true");updatePlaceBar()}
+function closeShop(){$("shop").classList.remove("open");let b=$("shopBtn");if(b)b.setAttribute("aria-expanded","false");updatePlaceBar()}
+$("shopBtn").onclick=()=>{sfx.tap();if($("shop").classList.contains("open"))closeShop();else openShop()};
+$("shopClose").onclick=()=>{sfx.tap();closeShop()};
 function renderCats(){
  $("cats").innerHTML=CATS.map(c=>'<button class="cat'+(cat===c[0]?" sel":"")+'" data-cat="'+c[0]+'">'+c[1]+"</button>").join("");
  document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{setCat(b.dataset.cat);sfx.tap()});
@@ -656,16 +934,62 @@ function renderShop(){
  $("items").innerHTML=list.map(k=>{
   let it=ITEMS[k];
   let extra=it.pop?"👥 "+it.pop+" • 💰+"+(it.rent||0)+"/5s":it.cap?"Atende "+it.cap:it.jobs?"💼 "+it.jobs+" empregos":"";
+  if(k==="hammer")return '<button class="item'+(tool===k?" sel":"")+'" data-tool="'+k+'"><span class="emo">'+it.emo+"</span><b>"+it.name+"</b><span>🔨 Você tem: "+(S&&S.hammers!=null?S.hammers:3)+"</span><small>Finaliza obra na hora! 🏆 Conquistas dão mais</small></button>";
   return '<button class="item'+(tool===k?" sel":"")+'" data-tool="'+k+'"><span class="emo">'+it.emo+"</span><b>"+it.name+"</b><span>🆓 Grátis</span><small>⏱️ "+(it.time?fmtTime(it.time):"na hora!")+(extra?" • "+extra:"")+"</small></button>";
  }).join("");
- document.querySelectorAll(".item").forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+ document.querySelectorAll(".item").forEach(b=>b.onclick=()=>{setTool(b.dataset.tool);closeShop()});
  let it=ITEMS[tool];
  $("toolInfo").textContent=moveId?"📦 Toque no lugar novo pra mover a construção":(it?it.emo+" "+it.name+" — "+it.desc:"");
 }
-function setTool(t){tool=t;moveId=null;if(t!=="hand")closeSel();let c=ITEMS[t]&&ITEMS[t].cat;if(c&&c!==cat){cat=c;renderCats()}renderShop();rebuildGhost();sfx.select()}
-$("objective").onclick=()=>{if(S&&S.mission<MISSIONS.length){let m=MISSIONS[S.mission];if(m.tool==="hand")zoomFit();else setTool(m.tool)}};
+function setTool(t){tool=t;moveId=null;pending=[];if(t!=="hand")closeSel();let c=ITEMS[t]&&ITEMS[t].cat;if(c&&t!=="hand"&&c!==cat){cat=c;renderCats()}renderShop();rebuildGhost();updateHammerUI();updatePlaceBar();sfx.select();
+ if(t==="hammer"){if((S&&S.hammers||0)>0)toast("🔨 Martelo na mão ("+(S.hammers)+")! Toque numa construção em andamento pra finalizar na hora!",3400);else toast("Sem martelo! 🏆 Toque no troféu: conquistas dão martelo de prêmio.",4200)}}
+/* COLOCAR COM PRÉVIA: toque marca a prévia, ✓ verde coloca, ✕ cancela. Arrastar só move a câmera. */
+function isPlaceTool(){return !visiting&&(!!moveId||(tool&&!["hand","hammer","bulldoze"].includes(tool)))}
+function placeType(){if(moveId){let b=S&&S.buildings.find(o=>o.id===moveId);return b?b.type:null}return tool}
+function pendingValid(){
+ let type=placeType();if(!type||!pending.length)return false;
+ return pending.every(t=>canPlace(type,t.x,t.y,moveId||undefined));
+}
+function updatePlaceBar(){
+ let bar=$("placeBar");if(!bar)return;
+ let show=!!(playing&&isPlaceTool()&&!$("shop").classList.contains("open")&&!$("selPanel").classList.contains("on"));
+ bar.classList.toggle("on",show);
+ if(!show)return;
+ let type=placeType(),it=type?ITEMS[type]:null;
+ if(!it)return;
+ let label;
+ if(moveId)label=pending.length?("📦 Mover "+it.name+" pra cá? ✓ confirma, ✕ cancela"):("📦 Mover "+it.name+" — toque no lugar novo");
+ else if(pending.length)label=it.emo+" "+it.name+" • "+pending.length+(pending.length>1?" prévias":" prévia")+" — ✓ coloca, ✕ cancela";
+ else label=it.emo+" "+it.name+" — toque no mapa pra ver a prévia";
+ $("placeLabel").textContent=label;
+ $("placeOk").disabled=!pendingValid();
+}
+function clearPending(){pending=[];updateGhost();updatePlaceBar()}
+function cancelPlace(){
+ pending=[];moveId=null;
+ setTool("hand");
+ toast("✕ Cancelado! Arrasta o dedo pra mexer na câmera tranquilo — nada é colocado sem o ✓.");
+ sfx.tap();
+}
+function confirmPlace(){
+ if(!pendingValid()){sfx.err();toast("Marca um lugar livre primeiro — a prévia verde é onde cabe!");return}
+ let spots=pending.slice();pending=[];
+ if(moveId){
+  let b=S.buildings.find(o=>o.id===moveId),t=spots[0];
+  moveId=null;
+  if(b){b.x=t.x;b.y=t.y;syncBuilding(b,true);toast("📦 "+itemOf(b).name+" movido!");sfx.move();buzz(30);afterChange()}
+  setTool("hand");return;
+ }
+ let type=tool,placed=0;
+ for(let t of spots){if(place(type,t.x,t.y))placed++}
+ updateGhost();updatePlaceBar();
+ if(placed>1)toast("✅ "+placed+"x "+ITEMS[type].name+" colocado! Marca mais lugares ou aperta ✕ pra sair.");
+ else if(placed===1&&ITEMS[type].time===0)toast("✅ "+ITEMS[type].name+" colocado! Marca outro lugar ou aperta ✕ pra sair.");
+}
+$("placeOk").onclick=()=>confirmPlace();
+$("placeCancel").onclick=()=>cancelPlace();
 /* PAINEL */
-function closeSel(){selectedId=null;expandChunk=null;$("selPanel").classList.remove("on");updateSelRing()}
+function closeSel(){selectedId=null;expandChunk=null;$("selPanel").classList.remove("on");updateSelRing();updatePlaceBar()}
 $("selClose").onclick=()=>{sfx.tap();closeSel()};
 function showSel(id){
  let b=S.buildings.find(o=>o.id===id);if(!b){closeSel();return}
@@ -685,12 +1009,15 @@ function showSel(id){
  else if(it.jobs)lines.push("💼 "+it.jobs+" empregos pra cidade.");
  $("selDesc").innerHTML=lines.join("<br>");
  let btns="",up=UPGRADES[b.type];
+ if(visiting){$("selDesc").innerHTML=lines.join("<br>")+"<br>👀 Cidade do amigo: só pra ver, sem mexer.";$("selBtns").innerHTML="";$("selPanel").classList.add("on");updateSelRing();updatePlaceBar();return}
+ if(!done(b))btns+='<button class="hammerBtn2" id="hammerNowBtn">🔨 Finalizar agora!<br><small>sem esperar • você tem '+(S.hammers||0)+' martelo'+((S.hammers||0)===1?"":"s")+'</small></button>';
  if(up&&done(b)&&!(b.level>=3&&up.to===b.type))btns+='<button class="up" id="upBtn">⬆️ '+up.label+"<br>🆓 Grátis • ⏱️ "+fmtTime(up.time)+"</button>";
  btns+='<button id="moveBtn">📦 Mover</button><button class="danger" id="demoBtn">🚜 Demolir</button>';
  $("selBtns").innerHTML=btns;
- $("selPanel").classList.add("on");updateSelRing();
+ $("selPanel").classList.add("on");updateSelRing();updatePlaceBar();
  let ub=$("upBtn");if(ub)ub.onclick=()=>upgrade(b);
-  $("moveBtn").onclick=()=>{sfx.tap();moveId=b.id;closeSel();renderShop();rebuildGhost();toast("📦 Toque no lugar novo da construção")};
+ let hb=$("hammerNowBtn");if(hb)hb.onclick=()=>useHammer(b);
+  $("moveBtn").onclick=()=>{sfx.tap();moveId=b.id;pending=[];closeSel();renderShop();rebuildGhost();updatePlaceBar();toast("📦 Toque no lugar novo e aperte o ✓ verde pra confirmar. ✕ cancela.")};
  $("demoBtn").onclick=()=>demolish(b);
 }
 
@@ -707,7 +1034,7 @@ function showExpand(cx,cy){
  else if(adj)btns+='<button class="up" id="buyExpandBtn">Faltam 💰 '+(price-money)+' — construa mais casas!</button>';
  btns+='<button id="expandCloseBtn">Agora não</button>';
  $("selBtns").innerHTML=btns;
- $("selPanel").classList.add("on");
+ $("selPanel").classList.add("on");updatePlaceBar();
  $("expandCloseBtn").onclick=()=>{sfx.tap();closeSel()};
  let bb=$("buyExpandBtn");
  if(bb)bb.onclick=()=>{
@@ -747,7 +1074,7 @@ const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xc4e6f7,430,1450);
 const camera=new THREE.PerspectiveCamera(45,1,.5,2400);
 const cam={tx:0,tz:0,dist:175,distT:175,az:.7,azT:.7,tilt:0,tiltT:0};
-let spinDir=0,spinSince=0,lastCompass=-1;const keysDown=new Set();
+const keysDown=new Set();
 let roadsDirty=true;
 const hemi=new THREE.HemisphereLight(0xd8f2ff,0x5f9e4a,.95);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff2d8,2.5);
@@ -1924,18 +2251,15 @@ function rebuildExpansionVisuals(){
  scene.add(expansionGroup);
 }
 
-/* prévia fantasma do que vai construir */
+/* prévia fantasma: só mostra onde vai colocar; quem coloca é o ✓ verde */
 let ghost=null,ghostMats=[];
+const previewGroup=new THREE.Group();scene.add(previewGroup);
 function rebuildGhost(){
  if(ghost){scene.remove(ghost);ghost=null;ghostMats=[]}
- if(!playing||tool==="hand"||tool==="bulldoze")return;
- let type=moveId?(S.buildings.find(o=>o.id===moveId)||{}).type:tool;
- if(!type)return;
- if(isRoad(type)){
-  ghost=new THREE.Group();
-  bx(ghost,9.8,.5,9.8,0,.25,0,null,{mat:new THREE.MeshBasicMaterial({color:"#ffd94d",transparent:true,opacity:.6,depthWrite:false}),cast:false,recv:false});
-  ghostMats=[ghost.children[0].material];
- }else{
+ if(!playing||visiting||!isPlaceTool()){updateGhost();return}
+ let type=placeType();
+ if(!type||PAINTABLE.includes(type)){updateGhost();return}
+ {
   let fake={id:-1,type:type,x:0,y:0,level:1,seed:7};
   ghost=buildModel(fake);
   ghost.traverse(o=>{
@@ -1950,15 +2274,24 @@ function rebuildGhost(){
  ghost.visible=false;scene.add(ghost);updateGhost();
 }
 function updateGhost(){
+ while(previewGroup.children.length)previewGroup.remove(previewGroup.children[0]);
+ if(ghost)ghost.visible=false;
+ if(!playing||visiting||!isPlaceTool()||!pending.length)return;
+ let type=placeType();if(!type)return;
+ if(PAINTABLE.includes(type)&&!moveId){
+  let mat=new THREE.MeshBasicMaterial({color:isRoad(type)?"#ffd94d":"#7ee787",transparent:true,opacity:.65,depthWrite:false});
+  for(let t of pending){
+   let m=new THREE.Mesh(boxGeo(9.8,.7,9.8),mat);
+   m.position.set((t.x+.5-GW/2)*TILE,.4,(t.y+.5-GH/2)*TILE);
+   previewGroup.add(m);
+  }
+  return;
+ }
  if(!ghost)return;
- if(!playing||!hover||hover.x<0||hover.y<0||hover.x>=GW||hover.y>=GH){ghost.visible=false;return}
- let type=moveId?(S.buildings.find(o=>o.id===moveId)||{}).type:tool;
- if(!type){ghost.visible=false;return}
- let sz=sizeOf(type);
- if(hover.x+sz.w>GW||hover.y+sz.h>GH){ghost.visible=false;return}
+ let t=pending[0],sz=sizeOf(type);
  ghost.visible=true;
- ghost.position.set((hover.x+sz.w/2-GW/2)*TILE,.15,(hover.y+sz.h/2-GH/2)*TILE);
- let ok=canPlace(type,hover.x,hover.y,moveId||undefined);
+ ghost.position.set((t.x+sz.w/2-GW/2)*TILE,.15,(t.y+sz.h/2-GH/2)*TILE);
+ let ok=canPlace(type,t.x,t.y,moveId||undefined);
  ghostMats.forEach(m=>m.color.set(ok?"#7ee787":"#ff6b5e"));
 }
 /* anel de seleção */
@@ -2198,8 +2531,7 @@ function clampCam(){
 }
 function updateCamera(dt){
  if(demoMode&&!playing)cam.azT+=dt*.055;
- /* segurar ⟲ ⟳ (ou Q/E no PC): gira sem parar, 360° e continua */
- if(spinDir&&performance.now()-spinSince>170)cam.azT+=spinDir*dt*1.85;
+ /* Q/E no PC: gira sem parar, 360° e continua */
  if(playing&&keysDown.has("q"))cam.azT-=dt*1.85;
  if(playing&&keysDown.has("e"))cam.azT+=dt*1.85;
  let k=1-Math.exp(-dt*7);
@@ -2220,40 +2552,8 @@ function updateCamera(dt){
  camera.lookAt(cam.tx,2.5,cam.tz);
  sun.position.set(cam.tx+95,145,cam.tz+55);
  sun.target.position.set(cam.tx,0,cam.tz);
- if(playing){
-  $("zoomLabel").textContent=Math.round(11200/cam.dist)+"%";
-  let deg=Math.round(((cam.az*180/Math.PI)%360+360)%360);
-  if(deg!==lastCompass){lastCompass=deg;$("compassLabel").textContent="🧭 "+deg+"°"}
- }
 }
 function zoomBy(f){cam.distT=Math.max(16,Math.min(640,cam.distT*f));clampCam()}
-function zoomFit(){
- let aspect=window.innerWidth/Math.max(1,window.innerHeight);
- cam.tx=0;cam.tz=0;
- cam.distT=aspect<.65?575:aspect<1?465:370;
- clampCam();sfx.whoosh();
- toast("🏙️ Cidade inteira do alto! Aperte com 2 dedos pra dar zoom e ver de perto.",3200);
-}
-$("zoomIn").onclick=()=>{zoomBy(.68);sfx.whoosh()};
-$("zoomOut").onclick=()=>{zoomBy(1/.68);sfx.whoosh()};
-$("zoomFit").onclick=zoomFit;
-/* ⟲ ⟳: toque gira 45°, SEGURAR gira 360° em volta da cidade inteira */
-function bindRotate(btn,dir){
- btn.addEventListener("pointerdown",e=>{
-  e.preventDefault();audio();spinDir=dir;spinSince=performance.now();sfx.whoosh();
- });
- function release(){
-  if(spinDir!==dir)return;
-  if(performance.now()-spinSince<=260)cam.azT+=dir*Math.PI/4;
-  spinDir=0;
- }
- btn.addEventListener("pointerup",release);
- btn.addEventListener("pointerleave",release);
- btn.addEventListener("pointercancel",release);
- btn.addEventListener("click",e=>{if(e.detail===0)cam.azT+=dir*Math.PI/4}); /* teclado */
-}
-bindRotate($("rotateBtn"),1);
-bindRotate($("rotateLeftBtn"),-1);
 function panBy(dx,dy){
  let k=cam.dist*2*Math.tan(camera.fov*Math.PI/360)/Math.max(1,window.innerHeight);
  let fx=-Math.sin(cam.az),fz=-Math.cos(cam.az);
@@ -2273,18 +2573,41 @@ function tileAt(px,py){
 }
 function tapTile(t){
  if(!t||t.x<0||t.y<0||t.x>=GW||t.y>=GH)return;
- if(!tileOwned(t.x,t.y)){showExpand(Math.floor(t.x/CHUNK),Math.floor(t.y/CHUNK));sfx.select();return}
- if(moveId){
-  let b=S.buildings.find(o=>o.id===moveId);
-  if(b&&canPlace(b.type,t.x,t.y,b.id)){
-   b.x=t.x;b.y=t.y;moveId=null;toast("📦 Construção movida!");sfx.move();
-   syncBuilding(b,true);renderShop();rebuildGhost();afterChange();
-  }else{sfx.err();toast("Não cabe aí! Escolhe um lugar livre.")}
+ if(visiting){
+  let b=buildingAt(t.x,t.y);
+  if(b&&!isRoad(b.type)){showSel(b.id);sfx.select()}else closeSel();
   return;
  }
+ if(isPlaceTool()){
+  if(!tileOwned(t.x,t.y)){
+   if(pending.length){sfx.err();toast("🔒 Área trancada! Confirma no ✓ ou cancela no ✕ antes de comprar área nova.")}
+   else{showExpand(Math.floor(t.x/CHUNK),Math.floor(t.y/CHUNK));sfx.select()}
+   return;
+  }
+  let type=placeType();
+  if(PAINTABLE.includes(type)&&!moveId){
+   let i=pending.findIndex(o=>o.x===t.x&&o.y===t.y);
+   if(i>=0){pending.splice(i,1);sfx.tap()}
+   else if(canPlace(type,t.x,t.y)){pending.push({x:t.x,y:t.y});sfx.tap();buzz(15)}
+   else{sfx.err();toast("Aí já tem coisa! Marca um lugar livre pra prévia.")}
+  }else{
+   pending=[{x:t.x,y:t.y}];
+   if(canPlace(type,t.x,t.y,moveId||undefined)){sfx.tap();buzz(15)}
+   else{sfx.err();toast("Aí não cabe — prévia vermelha! Toca num lugar livre, o ✓ só libera no verde.")}
+  }
+  updateGhost();updatePlaceBar();
+  return;
+ }
+ if(!tileOwned(t.x,t.y)){showExpand(Math.floor(t.x/CHUNK),Math.floor(t.y/CHUNK));sfx.select();return}
  if(tool==="hand"){
   let b=buildingAt(t.x,t.y);
   if(b&&!isRoad(b.type)){showSel(b.id);sfx.select()}else closeSel();
+  return;
+ }
+ if(tool==="hammer"){
+  let b=buildingAt(t.x,t.y);
+  if(b&&!isRoad(b.type))useHammer(b);
+  else{sfx.err();toast("🔨 Toque numa construção em andamento (com andaime 🏗️) pra finalizar na hora!")}
   return;
  }
  if(tool==="bulldoze"){
@@ -2292,15 +2615,11 @@ function tapTile(t){
   if(b)demolish(b);
   return;
  }
- if(!place(tool,t.x,t.y)){
-  let b=buildingAt(t.x,t.y);
-  if(b&&!isRoad(b.type))showSel(b.id);
-  else{sfx.err();toast("Aí já tem coisa! Escolhe um lugar livre no campo.")}
- }
+ let b=buildingAt(t.x,t.y);
+ if(b&&!isRoad(b.type))showSel(b.id);else closeSel();
 }
-const PAINTABLE=["road","avenue","tree","flowers","lamp","bench"];
 const pointers=new Map();
-let drag=null,pinch=null,painted=new Set();
+let drag=null,pinch=null;
 canvas.addEventListener("pointerdown",e=>{
  if(!playing)return;
  canvas.setPointerCapture(e.pointerId);
@@ -2311,12 +2630,8 @@ canvas.addEventListener("pointerdown",e=>{
    ang:Math.atan2(pts[1].y-pts[0].y,pts[1].x-pts[0].x)};
   drag=null;if(ghost)ghost.visible=false;return;
  }
- let t=tileAt(e.clientX,e.clientY);hover=t;updateGhost();
+ hover=tileAt(e.clientX,e.clientY);
  drag={sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,button:e.button,time:performance.now(),orbit:e.button===2||e.shiftKey};
- painted=new Set();
- if(e.button===0&&!e.shiftKey&&tool!=="hand"&&PAINTABLE.includes(tool)&&!moveId&&t){
-  tapTile(t);painted.add(t.x+","+t.y);drag.painted=true;
- }
 });
 canvas.addEventListener("pointermove",e=>{
  if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -2335,7 +2650,7 @@ canvas.addEventListener("pointermove",e=>{
   return;
  }
  if(!playing)return;
- hover=tileAt(e.clientX,e.clientY);updateGhost();
+ hover=tileAt(e.clientX,e.clientY);
  if(!drag)return;
  let dx=e.clientX-drag.lx,dy=e.clientY-drag.ly;
  if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>10)drag.moved=true;
@@ -2343,12 +2658,8 @@ canvas.addEventListener("pointermove",e=>{
   if(drag.orbit){
    cam.azT+=dx*.009;
    cam.tiltT=Math.max(-.3,Math.min(.3,cam.tiltT-dy*.0032));
-  }else if(tool==="hand"||drag.button===1||moveId||!PAINTABLE.includes(tool)){
-   panBy(dx,dy);
-  }else if(PAINTABLE.includes(tool)){
-   let t=tileAt(e.clientX,e.clientY);
-   if(t){let key=t.x+","+t.y;
-    if(!painted.has(key)){painted.add(key);if(canPlace(tool,t.x,t.y))place(tool,t.x,t.y)}}
+  }else{
+   panBy(dx,dy); /* arrastar só move a câmera — nunca coloca nada */
   }
  }
  drag.lx=e.clientX;drag.ly=e.clientY;
@@ -2357,7 +2668,7 @@ function endPointer(e){
  pointers.delete(e.pointerId);
  if(pointers.size<2)pinch=null;
  if(!drag)return;
- if(!drag.moved&&!drag.painted&&!drag.orbit&&drag.button===0&&performance.now()-drag.time<700)
+ if(!drag.moved&&!drag.orbit&&drag.button===0&&performance.now()-drag.time<700)
   tapTile(tileAt(e.clientX,e.clientY));
  drag=null;updateGhost();
 }
@@ -2383,9 +2694,11 @@ window.addEventListener("keydown",e=>{
  else if(e.key==="+"||e.key==="=")zoomBy(.8);
  else if(e.key==="-")zoomBy(1.25);
  else if(e.key==="q"||e.key==="e")keysDown.add(e.key);
+ else if(e.key==="Enter"&&isPlaceTool())confirmPlace();
+ else if(e.key==="Escape"&&isPlaceTool())cancelPlace();
 });
 window.addEventListener("keyup",e=>keysDown.delete(e.key));
-window.addEventListener("blur",()=>{keysDown.clear();spinDir=0});
+window.addEventListener("blur",()=>{keysDown.clear()});
 /* loop principal */
 let lastT=performance.now(),workTimer=.6,ambientTimer=2.5,incomeTimer=5;
 function loop(now){
@@ -2477,7 +2790,7 @@ function loop(now){
   updateCamera(dt);
   if(playing)updateBubbles();
   uiTimer-=dt;
-  if(uiTimer<=0&&playing){uiTimer=.6;computeStats();updateHUD();if(selectedId)showSel(selectedId)}
+  if(uiTimer<=0&&playing){uiTimer=.6;computeStats();checkAchievements();updateHUD();if(selectedId)showSel(selectedId)}
   renderer.render(scene,camera);
  }catch(err){
   let b=$("errBox");b.style.display="block";b.textContent="Ops, deu um erro: "+err.message;
@@ -2502,7 +2815,7 @@ function demoCity(){
  list=list.filter(b=>!(b.type==="tree"&&b.x===10&&b.y===17));
  addB("tree",4,9,229);
  let all=[];for(let cx=0;cx<6;cx++)for(let cy=0;cy<6;cy++)all.push(cx+","+cy);
- return{name:"Cidade",xp:0,level:1,money:9999,expansions:all,buildings:list,mission:0,created:Date.now(),vNow:Date.now(),v:4};
+ return{name:"Cidade",xp:0,level:1,money:9999,hammers:3,achievements:[],expansions:all,buildings:list,mission:0,created:Date.now(),vNow:Date.now(),v:5};
 }
 /* BOTÕES / MODAIS */
 function openModal(id){$(id).classList.add("on")}
@@ -2530,6 +2843,19 @@ $("continueBtn").onclick=()=>{sfx.select();closeModal("saveModal");let d=loadSav
 $("deleteSaveBtn").onclick=()=>{sfx.demolish();localStorage.removeItem(SAVE_KEY);closeModal("saveModal");refreshSaveInfo();toast("Cidade apagada. Bora começar outra!")};
 $("cfgBtn").onclick=()=>{sfx.tap();syncCfg();openModal("cfgModal")};
 $("helpBtn").onclick=()=>{sfx.tap();openModal("helpModal")};
+$("cityName").onclick=()=>openProfile();
+$("addFriendBtn").onclick=()=>addFriendFromCode();
+$("friendCodeInput").addEventListener("keydown",e=>{if(e.key==="Enter")addFriendFromCode()});
+$("copyCodeBtn").onclick=async()=>{
+ let code=$("myCode").value;
+ try{await navigator.clipboard.writeText(code);toast("📋 Código copiado! Manda pro seu amigo colar no Perfil dele.");sfx.save()}
+ catch(e){$("myCode").focus();$("myCode").select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}
+  toast(ok?"📋 Código copiado! Manda pro seu amigo.":"Segura o dedo no código e aperta Copiar 📋")}
+ buzz(30);
+};
+$("backHomeBtn").onclick=()=>backHome();
+$("hammerBtn").onclick=()=>{if(tool==="hammer")setTool("hand");else setTool("hammer")};
+$("achBtn").onclick=()=>{sfx.tap();openAchievements()};
 $("saveBtn").onclick=()=>saveGame(true);
 $("menuBtn").onclick=()=>{sfx.tap();toMenu()};
 $("speedBtn").onclick=()=>{
