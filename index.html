@@ -219,7 +219,7 @@ body.visiting #shopBtn,body.visiting #hammerBtns{display:none}
       <button id="placeOk" aria-label="Confirmar e colocar aqui" disabled>✓</button>
     </div>
     <button id="shopBtn" aria-label="Abrir a loja pra construir" aria-expanded="false">🛒 Loja</button>
-    <div id="versionGame">Versão V12.beta</div>
+    <div id="versionGame">Versão V13.beta</div>
     <div id="selPanel">
       <button id="selClose" aria-label="Fechar">✕</button>
       <h3 id="selTitle"></h3><p id="selDesc"></p>
@@ -243,7 +243,7 @@ body.visiting #shopBtn,body.visiting #hammerBtns{display:none}
     <button class="menuBtn" id="saveMenuBtn">💾 Salvar<small id="saveInfo">Nenhuma cidade salva ainda</small></button>
     <button class="menuBtn" id="cfgBtn">⚙️ Configuração</button>
   </div>
-  <div id="version">Versão V12.beta</div>
+  <div id="version">Versão V13.beta</div>
 </div>
 
 <div class="modal" id="nameModal"><div class="card">
@@ -661,7 +661,7 @@ function startGame(state,fresh){
  if(protesting())setTimeout(()=>toast("😡 O protesto continua, prefeito! Paga a dívida atrasada no banco 🏦 pra o povo parar de gritar!",5600),2700);
  saveGame(false);
 }
-function toMenu(){if(visiting){visiting=null;myState=null;pending=[];document.body.classList.remove("visiting");$("visitBar").classList.remove("on")}else if(S&&!demoMode)saveGame(false);playing=false;["hud","needs","stage"].forEach(id=>$(id).classList.remove("on"));closeShop();$("menu").classList.remove("hide");refreshSaveInfo();cam.distT=168;cam.tx=0;cam.tz=0;cam.tiltT=0}
+function toMenu(){if(visiting){visiting=null;myState=null;pending=[];document.body.classList.remove("visiting");$("visitBar").classList.remove("on")}else if(S&&!demoMode)saveGame(false);playing=false;["hud","needs","stage"].forEach(id=>$(id).classList.remove("on"));closeShop();$("menu").classList.remove("hide");refreshSaveInfo();cam.distT=168;cam.tx=0;cam.tz=0;cam.tiltT=0;updateAmbient()}
 /* PERFIL / AMIGOS (sem online: o código carrega a cidade pra visitar) */
 function makeProfileId(name){
  let base=String(name||"Cidade").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]/g,"");
@@ -1285,7 +1285,7 @@ function updateProtesters(dt){
  if(!protesting()){if(protesters.length)clearProtesters();return}
  if(!protesters.length)spawnProtesters();
  for(let a of protesters){
-  if(!a.mesh){a.mesh=buildCitizen(a);scene.add(a.mesh)}
+  if(!a.mesh){a.mesh=buildCitizen(a);freezeMeshes(a.mesh);scene.add(a.mesh)}
   let dx=a.tx-a.x,dy=a.ty-a.y,dist=Math.hypot(dx,dy);
   a.phase+=dt*(a.arrived?7.5:9.5);
   if(dist>.12){
@@ -1309,8 +1309,9 @@ function updateProtesters(dt){
 
 /* ============ CIDADE 3D (Three.js) ============ */
 const canvas=$("gl");
-const renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
+const renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false,stencil:false,powerPreference:"high-performance"});
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate=false; /* sombra redesenha a cada 2 quadros no médio: leve, mesmo visual */
 if(THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 const scene=new THREE.Scene();
@@ -1344,7 +1345,11 @@ function nightFactor(phase){ /* 0 = dia claro, 1 = noite fechada */
  if(phase<.86)return 1;                 /* noite */
  return 1-smoothStep(.86,1,phase);      /* amanhecer */
 }
-function updateLampLights(){ /* postes (rua + poste colocado + praça) mais perto da câmera ganham luz de verdade */
+let lampCamX=1e9,lampCamZ=1e9,lampLast=0;
+function updateLampLights(force){ /* postes (rua + poste colocado + praça) mais perto da câmera ganham luz de verdade */
+ let nowMs=performance.now();
+ if(!force&&Math.hypot(cam.tx-lampCamX,cam.tz-lampCamZ)<7&&nowMs-lampLast<6000)return;
+ lampCamX=cam.tx;lampCamZ=cam.tz;lampLast=nowMs;
  let pts=streetLampPts.slice();
  if(S)for(let b of S.buildings){
   if(b.type==="lamp"||b.type==="plaza"){let c=tileCenter(b);pts.push([c.x,c.z])}
@@ -1377,7 +1382,7 @@ function applyDayNight(){
  emisMat("#ffd94d",1.5).emissiveIntensity=1.5+1.5*f;
  emisMat("#fff7c4",1.3).emissiveIntensity=1.3+1.6*f; /* farol dos carros */
  lampGlowMats.forEach(m=>m.opacity=.32+.58*f);
- let maxLamp=cfg.quality==="leve"?6:10;
+ let maxLamp=cfg.quality==="leve"?4:cfg.quality==="medio"?6:10; /* luz de verdade só nos postes mais perto; o brilho continua em todos */
  lampLights.forEach((pl,i)=>{pl.visible=f>.03&&i<maxLamp&&!!pl.userData.has;pl.intensity=175*f});
  facadeMats.forEach(m=>m.emissiveIntensity=.24*f); /* janelinhas acesas das casas e prédios */
  let label=phase<.42?"☀️ Dia":phase<.56?"🌇 Entardecer":phase<.86?"🌙 Noite":"🌅 Amanhecer";
@@ -1391,7 +1396,7 @@ function applyDayNight(){
  g.fillStyle=gr;g.fillRect(0,0,16,256);
  let tex=new THREE.CanvasTexture(c);if(THREE.SRGBColorSpace)tex.colorSpace=THREE.SRGBColorSpace;
  let sky=new THREE.Mesh(new THREE.SphereGeometry(1100,24,14),new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide,fog:false}));
- scene.add(sky);
+ sky.matrixAutoUpdate=false;scene.add(sky);
  /* céu de noite: escuro, com estrelas e lua — entra por cima do céu de dia conforme escurece */
  let nc=document.createElement("canvas");nc.width=512;nc.height=256;
  let ng=nc.getContext("2d"),ngr=ng.createLinearGradient(0,0,0,256);
@@ -1411,7 +1416,7 @@ function applyDayNight(){
  let ntex=new THREE.CanvasTexture(nc);if(THREE.SRGBColorSpace)ntex.colorSpace=THREE.SRGBColorSpace;
  nightSkyMat=new THREE.MeshBasicMaterial({map:ntex,side:THREE.BackSide,fog:false,transparent:true,opacity:0,depthWrite:false});
  let nightSky=new THREE.Mesh(new THREE.SphereGeometry(1085,24,14),nightSkyMat);
- nightSky.renderOrder=-1;scene.add(nightSky);
+ nightSky.renderOrder=-1;nightSky.matrixAutoUpdate=false;scene.add(nightSky);
 })();
 /* materiais e geometrias compartilhados (jogo leve) */
 const matCache={},geoCache={},texCache={};
@@ -1423,9 +1428,9 @@ function mat(color,rough,extra){
 function flatMat(color){let k="flat"+color;if(!matCache[k])matCache[k]=new THREE.MeshStandardMaterial({color:color,roughness:.9,flatShading:true});return matCache[k]}
 function emisMat(color,inten){let k="emis"+color+inten;if(!matCache[k])matCache[k]=new THREE.MeshStandardMaterial({color:color,emissive:color,emissiveIntensity:inten||.9,roughness:.4});return matCache[k]}
 function boxGeo(w,h,d){let k="b"+w+","+h+","+d;if(!geoCache[k])geoCache[k]=new THREE.BoxGeometry(w,h,d);return geoCache[k]}
-function cylGeo(rt,rb,h,seg){let k="c"+rt+","+rb+","+h+","+(seg||14);if(!geoCache[k])geoCache[k]=new THREE.CylinderGeometry(rt,rb,h,seg||14);return geoCache[k]}
-function sphGeo(r,seg){let k="s"+r+","+(seg||14);if(!geoCache[k])geoCache[k]=new THREE.SphereGeometry(r,seg||14,Math.max(8,(seg||14)*.7|0));return geoCache[k]}
-function coneGeo(r,h,seg){let k="k"+r+","+h+","+(seg||14);if(!geoCache[k])geoCache[k]=new THREE.ConeGeometry(r,h,seg||14);return geoCache[k]}
+function cylGeo(rt,rb,h,seg){let k="c"+rt+","+rb+","+h+","+(seg||12);if(!geoCache[k])geoCache[k]=new THREE.CylinderGeometry(rt,rb,h,seg||12);return geoCache[k]}
+function sphGeo(r,seg){let k="s"+r+","+(seg||12);if(!geoCache[k])geoCache[k]=new THREE.SphereGeometry(r,seg||12,Math.max(8,(seg||12)*.7|0));return geoCache[k]}
+function coneGeo(r,h,seg){let k="k"+r+","+h+","+(seg||12);if(!geoCache[k])geoCache[k]=new THREE.ConeGeometry(r,h,seg||12);return geoCache[k]}
 function prismGeo(w,h,d){ /* telhado: cumeeira ao longo de x */
  let k="p"+w+","+h+","+d;if(geoCache[k])return geoCache[k];
  let x=w/2,z=d/2;
@@ -1451,6 +1456,9 @@ function add(parent,geo,material,x,y,z,o){
 function bx(parent,w,h,d,x,y,z,color,o){o=o||{};return add(parent,boxGeo(w,h,d),o.mat||mat(color,o.rough),x,y,z,o)}
 function cyl(parent,rt,rb,h,x,y,z,color,o){o=o||{};return add(parent,cylGeo(rt,rb,h,o.seg),o.mat||mat(color,o.rough),x,y,z,o)}
 function sph(parent,r,x,y,z,color,o){o=o||{};return add(parent,sphGeo(r,o.seg),o.mat||(o.flat?flatMat(color):mat(color,o.rough)),x,y,z,o)}
+/* peça parada não recalcula posição todo quadro (jogo leve) */
+function freezeStatic(root,keep){root.traverse(o=>{if(o!==root&&!(keep&&keep.has(o))){o.updateMatrix();o.matrixAutoUpdate=false}})}
+function freezeMeshes(root,keep){root.traverse(o=>{if(o.isMesh&&!(keep&&keep.has(o))){o.updateMatrix();o.matrixAutoUpdate=false}})}
 /* texturas desenhadas (janelas, fachadas, placas) */
 function makeTex(key,w,h,fn){
  if(texCache[key])return texCache[key];
@@ -1731,12 +1739,13 @@ const clouds=[];
  for(let i=0;i<9;i++){
   let cl=new THREE.Group(),cm=new THREE.MeshStandardMaterial({color:"#ffffff",roughness:1,transparent:true,opacity:.92});cloudMats.push(cm);
   let n=3+(i%3);
-  for(let j=0;j<n;j++)sph(cl,7+seedRand(i*9+j)*7,j*10-n*5,seedRand(i+j)*2.5,seedRand(i*3+j)*6,null,{mat:cm,cast:false,recv:false,sy:.55});
+  for(let j=0;j<n;j++)sph(cl,7+seedRand(i*9+j)*7,j*10-n*5,seedRand(i+j)*2.5,seedRand(i*3+j)*6,null,{mat:cm,cast:false,recv:false,sy:.55,seg:10});
   cl.position.set(-420+seedRand(i*13)*840,105+seedRand(i*7)*45,-380+seedRand(i*17)*700);
   cl.userData.speed=1.1+seedRand(i*5)*1.2;
   clouds.push(cl);worldGroup.add(cl);
  }
 })();
+freezeStatic(worldGroup,new Set(clouds)); /* cenário parado; só as nuvens andam */
 /* animações registradas (guindaste, luz piscando, balanço...) */
 let anims=[];
 function registerAnim(ownerId,obj,kind,data){anims.push({owner:ownerId,obj:obj,kind:kind,data:data||{}})}
@@ -2474,7 +2483,7 @@ function drawLabel(label,text,p){
 }
 /* sincroniza prédios com a cena */
 const cityGroup=new THREE.Group();scene.add(cityGroup);
-const meshById={};
+const meshById={};let detailsFar=false;
 function facingOf(b){
  let occ=occMap(),sz=sizeOf(b.type),sides=[];
  for(let i=0;i<sz.w;i++)sides.push([[b.x+i,b.y+sz.h],0]);
@@ -2502,12 +2511,24 @@ function syncBuilding(b,force){
  let group=new THREE.Group(),c=tileCenter(b);
  group.position.set(c.x,0,c.z);group.rotation.y=face;
  let model=buildModel(b);group.add(model);
- let entry={group:group,model:model,key:key,label:null,scaffold:null};
+ let entry={group:group,model:model,key:key,label:null,scaffold:null,details:[]};
  if(building){
   entry.scaffold=buildScaffold(b);group.add(entry.scaffold);
   entry.label=makeLabel();group.add(entry.label.sprite);
   model.scale.y=.14+.86*progress(b);
  }
+ /* detalhezinho (maçã, maçaneta...) some olhando de bem longe, onde nem dá pra ver;
+    e peça parada não recalcula posição todo quadro: bem mais leve, mesmo visual */
+ let keep=new Set([model]);if(entry.label)keep.add(entry.label.sprite);
+ anims.forEach(a=>{if(a.owner===b.id)a.obj.traverse(o=>keep.add(o))});
+ group.traverse(o=>{
+  if(o.isMesh&&o.geometry){
+   if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
+   let rr=o.geometry.boundingSphere.radius*Math.max(Math.abs(o.scale.x),Math.abs(o.scale.y),Math.abs(o.scale.z));
+   if(rr<=1.25){o.visible=!detailsFar;entry.details.push(o)}
+  }
+ });
+ freezeStatic(group,keep);
  cityGroup.add(group);meshById[b.id]=entry;
 }
 function rebuildAllBuildings(){
@@ -2517,12 +2538,12 @@ function rebuildAllBuildings(){
  roadsDirty=true;updateSelRing();
 }
 /* ruas instanciadas (leves mesmo com o mapa gigante) */
-let roadGroup=null;
+let roadGroup=null,roadCache=null;
 function rebuildRoads(){
  if(roadGroup){scene.remove(roadGroup);roadGroup.traverse(o=>{if(o.dispose)o.dispose()})}
  roadGroup=new THREE.Group();
- let roads=S.buildings.filter(b=>isRoad(b.type));
- if(!roads.length){scene.add(roadGroup);roadsDirty=false;streetLampPts=[];lampPoolMat=null;updateLampLights();return}
+ let roads=S.buildings.filter(b=>isRoad(b.type));roadCache=roads;
+ if(!roads.length){scene.add(roadGroup);roadsDirty=false;streetLampPts=[];lampPoolMat=null;updateLampLights(true);return}
  let occ=occMap();
  let sidewalks=[],asphalts=[],dashes=[],stripes=[],medians=[],medTrunks=[],medTops=[],lampPoles=[],lampArms=[],lampHeads=[],lampPools=[];
  for(let b of roads){
@@ -2590,7 +2611,8 @@ function rebuildRoads(){
  let pools=inst(new THREE.CircleGeometry(3.6,20),lampPoolMat,
   lampPools,.47,d=>{d.rotation.x=-Math.PI/2});
  if(pools)pools.renderOrder=2;
- streetLampPts=lampPools.slice();updateLampLights();
+ streetLampPts=lampPools.slice();updateLampLights(true);
+ freezeStatic(roadGroup);
  scene.add(roadGroup);roadsDirty=false;
  /* casas viram pra rua nova */
  for(let b of S.buildings)if(!isRoad(b.type))syncBuilding(b);
@@ -2660,6 +2682,7 @@ function rebuildExpansionVisuals(){
  instTrees(coneGeo(2.75,6.4,9),flatMat("#1f6b3a"),6);
  instTrees(coneGeo(2,5,9),flatMat("#2e8b47"),8.6);
  instTrees(coneGeo(1.25,3.6,9),flatMat("#37a457"),11);
+ freezeStatic(expansionGroup);
  scene.add(expansionGroup);
 }
 
@@ -2683,7 +2706,7 @@ function rebuildGhost(){
   });
   anims=anims.filter(a=>a.owner!==-1);
  }
- ghost.visible=false;scene.add(ghost);updateGhost();
+ freezeStatic(ghost);ghost.visible=false;scene.add(ghost);updateGhost();
 }
 function updateGhost(){
  while(previewGroup.children.length)previewGroup.remove(previewGroup.children[0]);
@@ -2695,7 +2718,7 @@ function updateGhost(){
   for(let t of pending){
    let m=new THREE.Mesh(boxGeo(9.8,.7,9.8),mat);
    m.position.set((t.x+.5-GW/2)*TILE,.4,(t.y+.5-GH/2)*TILE);
-   previewGroup.add(m);
+   m.updateMatrix();m.matrixAutoUpdate=false;previewGroup.add(m);
   }
   return;
  }
@@ -2715,7 +2738,7 @@ const selRing=new THREE.Group();
  let edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1.1,1)),
   new THREE.LineBasicMaterial({color:"#ffb703"}));
  edges.position.y=.55;selRing.add(edges);
- selRing.visible=false;scene.add(selRing);
+ freezeStatic(selRing);selRing.visible=false;scene.add(selRing);
 })();
 function updateSelRing(){
  let b=selectedId&&S?S.buildings.find(o=>o.id===selectedId):null;
@@ -2732,11 +2755,12 @@ const pPos=new Float32Array(PMAX*3),pCol=new Float32Array(PMAX*3);
 pGeo.setAttribute("position",new THREE.BufferAttribute(pPos,3));
 pGeo.setAttribute("color",new THREE.BufferAttribute(pCol,3));
 const points=new THREE.Points(pGeo,new THREE.PointsMaterial({size:1.15,map:glowTex(),vertexColors:true,transparent:true,opacity:.95,depthWrite:false,sizeAttenuation:true}));
-points.frustumCulled=false;scene.add(points);
+points.frustumCulled=false;pGeo.setDrawRange(0,0);scene.add(points);
 const _col=new THREE.Color();
 function spawnP(x,y,z,vx,vy,vz,life,color,grav){
  if(particles.length>=PMAX)particles.shift();
- particles.push({x:x,y:y,z:z,vx:vx,vy:vy,vz:vz,life:life,max:life,color:color,grav:grav==null?9:grav});
+ _col.set(color);
+ particles.push({x:x,y:y,z:z,vx:vx,vy:vy,vz:vz,life:life,max:life,r:_col.r,g:_col.g,b:_col.b,grav:grav==null?9:grav});
 }
 function burst(x,y,z){
  let cols=["#ffd94d","#7ee787","#ff9ecb","#8fd0e8","#ffb703"];
@@ -2752,24 +2776,24 @@ function confetti(){
    (Math.random()-.5)*4,-1-Math.random()*2,(Math.random()-.5)*4,2+Math.random(),cols[i%5],3.5);
 }
 function updateParticles(dt){
+ if(!particles.length){if(pGeo.drawRange.count!==0)pGeo.setDrawRange(0,0);return}
  particles=particles.filter(p=>{p.life-=dt;return p.life>0});
- for(let i=0;i<PMAX;i++){
-  if(i<particles.length){
-   let p=particles[i];
-   p.vy-=p.grav*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
-   if(p.y<.4){p.y=.4;p.vy*=-.35}
-   pPos[i*3]=p.x;pPos[i*3+1]=p.y;pPos[i*3+2]=p.z;
-   _col.set(p.color);let f=Math.min(1,p.life/p.max*1.6);
-   pCol[i*3]=_col.r*f+.2;pCol[i*3+1]=_col.g*f+.2;pCol[i*3+2]=_col.b*f+.2;
-  }else{pPos[i*3+1]=-100}
+ for(let i=0;i<particles.length;i++){
+  let p=particles[i];
+  p.vy-=p.grav*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
+  if(p.y<.4){p.y=.4;p.vy*=-.35}
+  pPos[i*3]=p.x;pPos[i*3+1]=p.y;pPos[i*3+2]=p.z;
+  let f=Math.min(1,p.life/p.max*1.6);
+  pCol[i*3]=p.r*f+.2;pCol[i*3+1]=p.g*f+.2;pCol[i*3+2]=p.b*f+.2;
  }
+ pGeo.setDrawRange(0,particles.length);
  pGeo.attributes.position.needsUpdate=true;
  pGeo.attributes.color.needsUpdate=true;
 }
 /* cidadãos e carros 3D andando pela cidade */
 const SKIN=["#f2c79b","#c68642","#8d5524","#ffdbac"],SHIRT=["#e63946","#3366aa","#2e9e4f","#ffb703","#7b4a9e","#ff8c42","#ffffff","#222222"];
 const CARCOL=["#e63946","#3366aa","#f4f4f4","#222831","#ffb703","#2e9e4f","#ff8c42","#7fb3d5","#c1273a","#5b8db8"];
-function roadTiles(){return S.buildings.filter(b=>isRoad(b.type))}
+function roadTiles(){if(!roadCache)roadCache=S.buildings.filter(b=>isRoad(b.type));return roadCache}
 function spawnAgent(isCar){
  let roads=roadTiles();if(!roads.length)return null;
  let r=roads[Math.floor(Math.random()*roads.length)];
@@ -2874,7 +2898,7 @@ function buildCar(a){
 }
 function syncAgentMeshes(dt){
  for(let a of citizens){
-  if(!a.mesh){a.mesh=buildCitizen(a);scene.add(a.mesh)}
+  if(!a.mesh){a.mesh=buildCitizen(a);freezeMeshes(a.mesh);scene.add(a.mesh)}
   /* calçada: bem na beirinha da rua, fora do asfalto dos carros */
   let px=a.x+(-a.dy)*.445*a.side,py=a.y+(a.dx)*.445*a.side;
   if(a.rx==null){a.rx=px;a.ry=py}
@@ -2887,7 +2911,7 @@ function syncAgentMeshes(dt){
   u.legL.rotation.x=sw;u.legR.rotation.x=-sw;u.armL.rotation.x=-sw*.8;u.armR.rotation.x=sw*.8;
  }
  for(let a of cars){
-  if(!a.mesh){a.mesh=buildCar(a);scene.add(a.mesh)}
+  if(!a.mesh){a.mesh=buildCar(a);freezeMeshes(a.mesh,new Set(a.mesh.userData.wheels));scene.add(a.mesh)}
   let px=a.x+(-a.dy)*.19,py=a.y+(a.dx)*.19;
   a.mesh.position.set((px-GW/2)*TILE,.45,(py-GH/2)*TILE);
   a.mesh.rotation.y=Math.atan2(a.dx,a.dy);
@@ -2926,33 +2950,65 @@ function spawnBubble(){
  bubbles.push({x:x,y:y,h:hgt,el:el,until:performance.now()+3400});
  if(bubbles.length>3){let old=bubbles.shift();old.el.remove()}
 }
+let stageW=window.innerWidth,stageH=window.innerHeight;
 const _v=new THREE.Vector3();
 function updateBubbles(){
- let now=performance.now(),stage=$("stage");
+ if(!bubbles.length)return;
+ let now=performance.now();
  bubbles=bubbles.filter(b=>{if(b.until<=now){b.el.remove();return false}return true});
  for(let b of bubbles){
   _v.set((b.x-GW/2)*TILE,b.h,(b.y-GH/2)*TILE).project(camera);
   if(_v.z>1||_v.x<-1.05||_v.x>1.05||_v.y<-1.05||_v.y>1.05){b.el.style.display="none";continue}
   b.el.style.display="block";
-  b.el.style.left=((_v.x*.5+.5)*stage.clientWidth)+"px";
-  b.el.style.top=((-_v.y*.5+.5)*stage.clientHeight)+"px";
+  b.el.style.left=((_v.x*.5+.5)*stageW)+"px";
+  b.el.style.top=((-_v.y*.5+.5)*stageH)+"px";
  }
 }
 /* câmera: zoom do alto até pertinho da casinha */
+let capPR=1,dynPR=1,shadowReduced=false,shadowHalf=105;
+let perfSum=0,perfN=0,perfWin=0,goodWin=0,upWait=4,lastUpAt=-99,perfClock=0;
+function setShadowSize(ms){
+ if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+ renderer.shadowMap.needsUpdate=true;
+}
 function resize(){
  let w=window.innerWidth,h=window.innerHeight;
+ stageW=w;stageH=h;
  renderer.setSize(w,h,false);
  camera.aspect=w/h;camera.updateProjectionMatrix();
 }
 window.addEventListener("resize",resize);
 function applyQuality(){
- let pr=cfg.quality==="leve"?1:cfg.quality==="medio"?Math.min(window.devicePixelRatio||1,1.6):Math.min(window.devicePixelRatio||1,2);
- renderer.setPixelRatio(pr);
+ capPR=cfg.quality==="leve"?1:cfg.quality==="medio"?Math.min(window.devicePixelRatio||1,1.6):Math.min(window.devicePixelRatio||1,2);
+ dynPR=capPR;shadowReduced=false;perfSum=perfN=perfWin=goodWin=0;upWait=4;
+ renderer.setPixelRatio(dynPR);
  sun.castShadow=cfg.quality!=="leve";
- let ms=cfg.quality==="alto"?2048:1024;
- if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+ setShadowSize(cfg.quality==="alto"?2048:1024);
  clouds.forEach(c=>c.visible=cfg.quality!=="leve");
  resize();
+}
+/* resolução que se ajusta sozinha: se o celular pesar, baixa um pouquinho pra não travar;
+   se sobrar força por um tempo, volta pra qualidade cheia. O visual continua o mesmo. */
+function adaptPerf(rawDt){
+ if(rawDt<=0||rawDt>.06)return; /* soluço de carregamento não conta */
+ perfClock+=rawDt;perfSum+=rawDt;perfN++;perfWin+=rawDt;
+ if(perfWin<1.6)return;
+ let avg=perfSum/Math.max(1,perfN),n=perfN;
+ perfSum=perfN=perfWin=0;
+ if(n<25)return;
+ let minPR=Math.min(capPR,cfg.quality==="leve"?.85:cfg.quality==="medio"?1:1.2);
+ if(avg>.021){ /* pesado: alivia */
+  goodWin=0;
+  if(perfClock-lastUpAt<9)upWait=Math.min(14,upWait*2); /* subiu e pesou de novo: espera mais pra tentar */
+  if(dynPR>minPR+.01){dynPR=Math.max(minPR,dynPR*.84);renderer.setPixelRatio(dynPR);resize()}
+  else if(!shadowReduced&&cfg.quality==="medio"){shadowReduced=true;setShadowSize(512)}
+ }else if(avg<=.0175){ /* rodando liso: depois de um tempo tenta voltar pra qualidade cheia */
+  if(++goodWin>=upWait){
+   goodWin=0;
+   if(shadowReduced){shadowReduced=false;setShadowSize(1024);lastUpAt=perfClock}
+   else if(dynPR<capPR-.01){dynPR=Math.min(capPR,dynPR*1.14);renderer.setPixelRatio(dynPR);resize();lastUpAt=perfClock}
+  }
+ }else goodWin=0;
 }
 function clampCam(){
  let lim=GW*TILE/2+26;
@@ -2987,8 +3043,16 @@ function updateCamera(dt){
  if(Math.abs(camera.near-nn)>.05||Math.abs(camera.far-ff)>5){
   camera.near=nn;camera.far=ff;camera.updateProjectionMatrix();
  }
- sun.position.set(cam.tx+95,145,cam.tz+55);
- sun.target.position.set(cam.tx,0,cam.tz);
+ let sx=Math.round(cam.tx*2)/2,sz=Math.round(cam.tz*2)/2;
+ sun.position.set(sx+95,145,sz+55);
+ sun.target.position.set(sx,0,sz);
+ let half=Math.max(70,Math.min(150,Math.round(cam.dist*.62/10)*10));
+ if(half!==shadowHalf){
+  shadowHalf=half;
+  sun.shadow.camera.left=-half;sun.shadow.camera.right=half;
+  sun.shadow.camera.top=half;sun.shadow.camera.bottom=-half;
+  sun.shadow.camera.updateProjectionMatrix();renderer.shadowMap.needsUpdate=true;
+ }
 }
 function zoomBy(f){cam.distT=Math.max(16,Math.min(640,cam.distT*f));clampCam()}
 function panBy(dx,dy){
@@ -3137,10 +3201,12 @@ window.addEventListener("keydown",e=>{
 window.addEventListener("keyup",e=>keysDown.delete(e.key));
 window.addEventListener("blur",()=>{keysDown.clear()});
 /* loop principal */
-let lastT=performance.now(),workTimer=.6,ambientTimer=2.5,incomeTimer=5;
+let lastT=performance.now(),workTimer=.6,ambientTimer=2.5,incomeTimer=5,frameNo=0,dnTimer=0,detailTimer=0;
 function loop(now){
  requestAnimationFrame(loop);
- let dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+ if(!playing){lastT=now;return} /* menu tem capa opaca: não renderiza a cidade atrás dele */
+ let rawDt=(now-lastT)/1000,dt=Math.min(.05,rawDt);lastT=now;
+ adaptPerf(rawDt);
  try{
   if(playing&&S&&speed>0){
    vNow+=dt*1000*speed;
@@ -3227,12 +3293,18 @@ function loop(now){
   }
   updateParticles(dt);
   updateCamera(dt);
-  applyDayNight();
+  dnTimer-=dt;if(dnTimer<=0){dnTimer=.08;applyDayNight()} /* o céu muda devagar: 12x por segundo basta */
   lampLightTimer-=dt;
-  if(lampLightTimer<=0){lampLightTimer=.6;if(nightF>.03)updateLampLights()}
-  if(playing)updateBubbles();
+  if(lampLightTimer<=0){lampLightTimer=1;if(nightF>.03)updateLampLights()}
+  detailTimer-=dt;
+  if(detailTimer<=0){detailTimer=.5;
+   let far=detailsFar?cam.dist>300:cam.dist>330;
+   if(far!==detailsFar){detailsFar=far;for(let id in meshById)meshById[id].details.forEach(m=>m.visible=!far)}
+  }
+  updateBubbles();
   uiTimer-=dt;
   if(uiTimer<=0&&playing){uiTimer=.6;checkDebt();computeStats();checkAchievements();updateHUD();if(selectedId)showSel(selectedId)}
+  frameNo++;if(cfg.quality==="alto"||frameNo%2===0)renderer.shadowMap.needsUpdate=true;
   renderer.render(scene,camera);
  }catch(err){
   let b=$("errBox");b.style.display="block";b.textContent="Ops, deu um erro: "+err.message;
@@ -3322,7 +3394,7 @@ setInterval(()=>{if(playing)saveGame(false)},20000);
 S=demoCity();demoMode=true;vNow=Date.now();
 uid=1+S.buildings.reduce((m,b)=>Math.max(m,b.id),0);
 applyQuality();resize();
-rebuildAllBuildings();rebuildExpansionVisuals();computeStats();
+/* menu tem capa opaca: a cidade só monta quando aperta Jogar (abre mais rápido e leve) */
 cam.dist=175;cam.distT=168;cam.az=.7;cam.azT=.7;
 renderCats();renderShop();refreshSaveInfo();syncCfg();
 requestAnimationFrame(loop);
