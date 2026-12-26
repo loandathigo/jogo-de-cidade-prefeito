@@ -219,7 +219,7 @@ body.visiting #shopBtn,body.visiting #hammerBtns{display:none}
       <button id="placeOk" aria-label="Confirmar e colocar aqui" disabled>✓</button>
     </div>
     <button id="shopBtn" aria-label="Abrir a loja pra construir" aria-expanded="false">🛒 Loja</button>
-    <div id="versionGame">Versão V11.beta</div>
+    <div id="versionGame">Versão V12.beta</div>
     <div id="selPanel">
       <button id="selClose" aria-label="Fechar">✕</button>
       <h3 id="selTitle"></h3><p id="selDesc"></p>
@@ -243,7 +243,7 @@ body.visiting #shopBtn,body.visiting #hammerBtns{display:none}
     <button class="menuBtn" id="saveMenuBtn">💾 Salvar<small id="saveInfo">Nenhuma cidade salva ainda</small></button>
     <button class="menuBtn" id="cfgBtn">⚙️ Configuração</button>
   </div>
-  <div id="version">Versão V11.beta</div>
+  <div id="version">Versão V12.beta</div>
 </div>
 
 <div class="modal" id="nameModal"><div class="card">
@@ -1429,8 +1429,11 @@ function coneGeo(r,h,seg){let k="k"+r+","+h+","+(seg||14);if(!geoCache[k])geoCac
 function prismGeo(w,h,d){ /* telhado: cumeeira ao longo de x */
  let k="p"+w+","+h+","+d;if(geoCache[k])return geoCache[k];
  let x=w/2,z=d/2;
- let A=[-x,0,-z],B=[x,0,-z],C=[x,0,z],D=[-x,0,z],E=[-x,h,0],F=[x,h,0];
- let tris=[A,B,F, A,F,E,  C,D,E, C,E,F,  D,A,E,  B,C,F,  A,D,C, A,C,B];
+ /* base 0.18 afundada dentro da parede: nenhuma face fica no mesmo plano do topo
+    da parede, que é o que fazia o telhado piscar (z-fighting) */
+ let A=[-x,-.18,-z],B=[x,-.18,-z],C=[x,-.18,z],D=[-x,-.18,z],E=[-x,h,0],F=[x,h,0];
+ /* ordem dos vértices com a face pra FORA (senão o telhado fica do avesso e some/quebra na tela) */
+ let tris=[A,F,B, A,E,F,  C,E,D, C,F,E,  D,E,A,  B,F,C,  A,C,D, A,B,C];
  let pos=[];tris.forEach(p=>pos.push(p[0],p[1],p[2]));
  let g=new THREE.BufferGeometry();
  g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
@@ -1773,19 +1776,21 @@ function buildHouse(b){
  let side=houseSideMat(c[0],floors),front=houseFrontMat(c[0],c[2],floors);
  let walls=new THREE.Mesh(boxGeo(W,H,D),[side,side,mat(c[0]),mat(c[0]),front,side]);
  walls.position.set(ox,.28+H/2,-.5);walls.castShadow=walls.receiveShadow=true;g.add(walls);
- /* telhado grande com beiral */
- let roofH=big?3.7:3.6;
- add(g,prismGeo(W+1.3,roofH,D+1.3),mat(c[1],.8),ox,.28+H,-.5);
- bx(g,W+1.5,.32,.5,ox,.28+H+roofH,-.5,shadeCss(c[1],-40));
- /* chaminé */
- bx(g,.95,2.1,.95,ox+W*.28,.28+H+roofH*.72,-.5,"#9c6b4f");
- bx(g,1.25,.3,1.25,ox+W*.28,.28+H+roofH*.72+1.1,-.5,"#7d543c");
+ /* telhado grande com beiral, sem passar do terreno (telhado vizinho encostando também pisca).
+    recv:false = o telhado não recebe a própria sombra, que tremia/piscava na tela */
+ let roofH=big?3.7:3.6,roofW=big?W+.5:W+.9;
+ add(g,prismGeo(roofW,roofH,D+1.1),mat(c[1],.8),ox,.28+H,-.5,{recv:false});
+ bx(g,roofW+.2,.32,.5,ox,.28+H+roofH,-.5,shadeCss(c[1],-40),{recv:false});
+ /* chaminé (alta o bastante pra passar da cumeeira) */
+ bx(g,.95,2.7,.95,ox+W*.28,.28+H+roofH*.88,-.5,"#9c6b4f");
+ bx(g,1.25,.3,1.25,ox+W*.28,.28+H+roofH*.88+1.42,-.5,"#7d543c");
  /* dormitórios no telhado, igual ao CityVille */
  [-1,1].forEach(sgn=>{
   let dx=ox+sgn*W*.27,dy=.28+H+roofH*.34,dz=-.5+D*.27;
   bx(g,1.55,1.75,1.9,dx,dy,dz,c[0]);
   bx(g,1.05,1.15,.16,dx,dy+.08,dz+.98,null,{mat:texMat("dormerwin",64,80,(gg,w,h)=>{gg.fillStyle="#ffffff";gg.fillRect(0,0,w,h);drawWin(gg,8,8,w-16,h-16,false)}),cast:false});
-  add(g,prismGeo(2,.95,2.3),mat(c[1],.8),dx,dy+.87,dz);
+  /* telhadinho do dormitório com a cumeeira de frente pra rua */
+  add(g,prismGeo(2.3,.95,2),mat(c[1],.8),dx,dy+.87,dz,{ry:Math.PI/2,recv:false});
  });
  /* varanda na frente */
  let fz=-.5+D/2;
@@ -1808,7 +1813,8 @@ function buildHouse(b){
    texMat("garage"+c[0],160,192,(gg,w,h)=>{siding(gg,w,h,c[0]);gg.fillStyle="#e8edf2";gg.fillRect(18,52,w-36,h-52);gg.strokeStyle="rgba(90,100,110,.75)";gg.lineWidth=3;for(let y=76;y<h;y+=24){gg.beginPath();gg.moveTo(18,y);gg.lineTo(w-18,y);gg.stroke()}gg.strokeRect(18,52,w-36,h-52);gg.fillStyle="#37474f";gg.fillRect(w/2-14,h-38,28,7)}),
    side]);
   gar.position.set(gx,.28+1.75,-.7);gar.castShadow=gar.receiveShadow=true;g.add(gar);
-  add(g,prismGeo(3.7,1.5,7),mat(c[1],.8),gx,.28+3.5,-.7);
+  /* telhado da garagem com a pontinha (oitão) virada pra rua */
+  add(g,prismGeo(7,1.5,3.7),mat(c[1],.8),gx,.28+3.5,-.7,{ry:Math.PI/2,recv:false});
   bx(g,2.9,.14,2.2,gx,.36,3.9,"#c9ced6",{cast:false});
   let t=buildTree(.82,b.seed);t.position.set(-4.15,0,3.6);g.add(t);
  }
@@ -2975,6 +2981,12 @@ function updateCamera(dt){
   cam.dist*Math.cos(polar),
   cam.tz+cam.dist*sp*Math.cos(cam.az));
  camera.lookAt(cam.tx,2.5,cam.tz);
+ /* perto/longe da câmera acompanhando o zoom: muito mais precisão de profundidade,
+    sem telhado nem parede piscando (z-fighting) quando olha a cidade de longe */
+ let nn=Math.max(.5,cam.dist*.025),ff=cam.dist+1500;
+ if(Math.abs(camera.near-nn)>.05||Math.abs(camera.far-ff)>5){
+  camera.near=nn;camera.far=ff;camera.updateProjectionMatrix();
+ }
  sun.position.set(cam.tx+95,145,cam.tz+55);
  sun.target.position.set(cam.tx,0,cam.tz);
 }
